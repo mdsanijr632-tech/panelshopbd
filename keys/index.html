@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APK Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Bricolage+Grotesque:wght@600;800&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#150e2e;--ink:#f4efff;--mut:#a79bc9;--card:#1f1642;--ac:#7b5cff;--wa:#19c463;--ln:#35295f;--pk:#ff4f9a;--mt:#27e0c3}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0)}
+body{margin:0;font-family:Sora,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+img{max-width:100%}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--ln)}
+.top b{font-size:18px;font-weight:800}.logo{height:38px;border-radius:8px}
+.ban{position:relative;margin:14px 16px;aspect-ratio:16/7;border-radius:18px;overflow:hidden;background:var(--ln)}
+.ban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s,transform 5s}
+.ban img.on{opacity:1;transform:scale(1)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:6px 16px 40px;max-width:1000px;margin:auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card img{width:64px;height:64px;border-radius:16px;object-fit:cover;background:var(--ln)}
+.card h3{margin:0;font-size:15px}.card small{color:var(--mut)}
+.price{font-weight:800;color:var(--ac)}
+.empty{color:var(--mut);text-align:center;grid-column:1/-1;padding:40px 0}
+.ov{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:20px;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.shots{display:flex;gap:10px;overflow-x:auto;margin:12px 0}.shots img{height:200px;border-radius:12px}
+.btn{display:block;text-align:center;padding:13px;border-radius:12px;border:0;font:600 14px Sora,sans-serif;color:#fff;background:var(--ac);text-decoration:none;margin-top:10px;cursor:pointer;width:100%}
+.btn.wa{background:var(--wa)}.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--ln)}.btn.rd{background:#d93a3a}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.adm{max-width:720px;margin:auto;padding:16px 16px 60px}
+.tabs{display:flex;gap:8px;margin:14px 0}.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:600 13px Sora;cursor:pointer}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:14px}
+.box label{display:block;font-size:12px;color:var(--mut);margin:12px 0 4px}
+input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:14px Sora,sans-serif}
+.row{display:flex;gap:8px}.row input{flex:1}
+.btn2{padding:11px 12px;border-radius:10px;background:var(--ink);color:var(--bg)!important;font-size:13px;cursor:pointer;margin:0!important;white-space:nowrap}
+.item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.item img{width:48px;height:48px;object-fit:cover;border-radius:10px}.item span{flex:1}
+.item button{padding:7px 10px;border-radius:8px;border:1px solid var(--ln);background:transparent;color:var(--ink);cursor:pointer}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13px;z-index:50;display:none}
+
+body{font-family:Outfit,Sora,system-ui,sans-serif;overflow-x:hidden;padding-bottom:110px}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 35% at 20% 15%,#6c3bff66,transparent),radial-gradient(35% 30% at 85% 25%,#ff4f9a55,transparent),radial-gradient(40% 35% at 60% 90%,#27e0c33d,transparent);animation:aur 18s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate(4%,3%) rotate(6deg) scale(1.08)}}
+h1,h2,h3,.top b,.buy,.bn{font-family:'Bricolage Grotesque',Sora,sans-serif}
+.top{background:#150e2ecc;backdrop-filter:blur(14px);border-color:#ffffff14}
+.top .me{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.top .me i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px Bricolage Grotesque;font-style:normal;color:#fff;background:linear-gradient(135deg,var(--pk),var(--ac))}
+.hero{max-width:1000px;margin:auto;padding:34px 16px 4px}
+.hero h1{margin:0;font-size:clamp(36px,9vw,68px);line-height:.95;letter-spacing:-.035em;font-weight:800;animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+.hero p{color:var(--mut);max-width:440px;margin:14px 0 0;line-height:1.5;animation:rise .8s .12s both}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.ban{border:1px solid #ffffff1f;box-shadow:0 20px 50px #0008,0 0 0 6px #ffffff08;max-width:968px;margin:20px auto}
+@media(max-width:1000px){.ban{margin:20px 16px}}
+.tick{overflow:hidden;margin:22px 0 6px;border-block:1px dashed var(--ln);padding:10px 0}
+.tick div{display:flex;gap:34px;width:max-content;animation:tk 28s linear infinite}
+.tick span{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--mut);white-space:nowrap}
+.tick img{width:22px;height:22px;border-radius:7px}
+@keyframes tk{to{transform:translateX(-50%)}}
+.sec{max-width:1000px;margin:34px auto 12px;padding:0 16px}
+.sec h2{margin:0;font-size:28px;letter-spacing:-.02em}.sec h2 small{color:var(--mut);font-size:15px;margin-left:8px}
+.card{position:relative;overflow:hidden;background:linear-gradient(160deg,#2a1d5a,#1a1238);border-color:#ffffff1c;border-radius:20px;transition:transform .15s,box-shadow .25s;transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0))}
+.card:hover{transform:perspective(700px) rotateX(var(--rx,0)) rotateY(var(--ry,0)) translateY(-4px);box-shadow:0 18px 40px #7b5cff44}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s;mix-blend-mode:screen;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#ffffff3a,transparent 45%),linear-gradient(115deg,transparent 30%,#ff4f9a26,#27e0c326,#7b5cff26 70%,transparent)}
+.card:hover::after{opacity:1}
+.card img{width:72px;height:72px;border-radius:20px;box-shadow:0 0 0 3px #ffffff14,0 8px 20px #0006}
+.pr{display:flex;align-items:center;justify-content:space-between;margin-top:auto;gap:6px}
+.price{color:var(--mt)}
+.bn{font-size:11px;font-weight:800;padding:5px 10px;border-radius:99px;color:#fff;background:linear-gradient(90deg,var(--pk),var(--ac))}
+.buy{position:relative;overflow:hidden;display:block;text-align:center;padding:16px;border-radius:16px;border:0;color:#fff;font-weight:800;font-size:17px;letter-spacing:.01em;background:linear-gradient(110deg,var(--pk),var(--ac),var(--mt),var(--pk));background-size:300% 100%;animation:flow 5s linear infinite;box-shadow:0 10px 30px #7b5cff66;text-decoration:none;margin-top:12px;cursor:pointer;width:100%;transition:transform .12s}
+.buy::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff9,transparent);transform:skewX(-20deg);animation:shine 2.8s infinite}
+.buy:active{transform:scale(.97)}.buy:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@keyframes flow{to{background-position:300% 0}}@keyframes shine{to{left:130%}}
+.ct-box{max-width:968px;margin:0 16px;border-radius:24px;padding:24px;border:1px solid #ffffff1f;background:linear-gradient(135deg,#7b5cff33,#ff4f9a22 60%,#27e0c322)}
+@media(min-width:1000px){.ct-box{margin:auto}}
+.ct-box h2{margin:0 0 6px;font-size:26px}.ct-box p{margin:0 0 8px;color:var(--mut)}
+.cr{text-align:center;color:var(--mut);font-size:13px;padding:34px 0 10px}
+.cr b{font-family:'Bricolage Grotesque';color:var(--ink);background:linear-gradient(90deg,var(--pk),var(--mt));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dock{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:6px;padding:8px;border-radius:22px;background:#1f1642dd;backdrop-filter:blur(16px);border:1px solid #ffffff22;box-shadow:0 14px 40px #000a;z-index:10}
+.dock button{display:flex;flex-direction:column;align-items:center;gap:2px;width:64px;padding:8px 0;border:0;border-radius:15px;background:transparent;color:var(--mut);font:500 11px Outfit;cursor:pointer}
+.dock button:hover,.dock button.on{background:#ffffff14;color:var(--ink)}
+.dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#toast{bottom:110px}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.au-card{width:100%;max-width:400px;border-radius:28px;padding:28px 24px;background:#1f1642cc;backdrop-filter:blur(18px);border:1px solid #ffffff24;box-shadow:0 30px 80px #000a;text-align:center;animation:rise .7s cubic-bezier(.2,.8,.2,1)}
+.au-card .orb{width:76px;height:76px;margin:0 auto 14px;border-radius:24px;display:grid;place-items:center;font:800 30px Bricolage Grotesque;background:linear-gradient(135deg,var(--pk),var(--ac) 55%,var(--mt));box-shadow:0 12px 34px #7b5cff88;overflow:hidden}
+.au-card .orb img{width:100%;height:100%;object-fit:cover}
+.au-card h1{margin:0;font-size:30px;letter-spacing:-.02em}.au-card p{color:var(--mut);margin:6px 0 16px}
+.au-card .box{background:none;border:0;padding:0;text-align:left;margin:0}.au-card .tabs{margin:0 0 6px}
+
+/* sticker / ticket buttons */
+.btn,.btn2{border:2px solid #f4efff!important;box-shadow:4px 4px 0 var(--pk);border-radius:14px;font-weight:700;transition:transform .1s,box-shadow .1s}
+.btn{background:var(--ac)}
+.btn.gh{background:transparent;border:2px dashed #f4efff66!important;box-shadow:4px 4px 0 var(--ac)}
+.btn.wa{box-shadow:4px 4px 0 #0b5d2c}.btn.rd{box-shadow:4px 4px 0 #7a1b1b}
+.btn2{background:var(--mt);color:#150e2e!important;box-shadow:3px 3px 0 var(--pk);padding:10px 14px}
+.btn:active,.btn2:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--pk)}
+.tabs button{border:2px solid var(--ln);border-radius:12px;box-shadow:3px 3px 0 var(--ln);transition:transform .1s,box-shadow .1s}
+.tabs button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ln)}
+.tabs button.on{background:var(--pk);border-color:#fff;box-shadow:3px 3px 0 var(--ac)}
+.item button{border:2px solid var(--ln);border-radius:9px;box-shadow:2px 2px 0 var(--ln)}
+.bn{border:2px dashed #ffffffaa;border-radius:6px;padding:4px 9px;background:var(--pk);transform:rotate(-4deg);letter-spacing:.03em}
+.buy{box-shadow:none;border-radius:6px;padding:18px 26px;-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+.buy::before{content:"";position:absolute;inset:6px 20px;border:1.5px dashed #ffffffaa;border-radius:4px;pointer-events:none}
+.dock button{border:2px solid transparent;transition:transform .12s,background .12s}.dock button:hover{transform:translateY(-3px) rotate(-3deg);border-color:#ffffff33}
+.sec h2{display:inline-block;background:linear-gradient(transparent 62%,#ff4f9a66 62%)}
+/* admin APK field */
+.mode{display:flex;gap:8px}.mode button{flex:1;padding:10px;border-radius:12px;border:2px solid var(--ln);background:var(--card);color:var(--ink);font:600 13px Outfit;cursor:pointer;box-shadow:3px 3px 0 var(--ln)}
+.mode button.on{background:var(--mt);color:#150e2e;border-color:#fff;box-shadow:3px 3px 0 var(--pk)}
+.drop{display:block!important;text-align:center;padding:26px 12px!important;border:2px dashed var(--mt);border-radius:14px;color:var(--ink)!important;cursor:pointer;margin-top:10px!important;background:#27e0c314}
+.bar{height:8px;border-radius:9px;background:var(--ln);margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pk),var(--mt));transition:width .3s}
+.bar i.ind{width:40%;animation:ind 1s ease-in-out infinite alternate}@keyframes ind{to{margin-left:60%}}
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.soc a:last-child:nth-child(odd){grid-column:1/-1}
+.soc a{display:flex;align-items:center;gap:8px;padding:13px 12px;border-radius:14px;border:2px solid #f4efff;background:#150e2e;color:#fff;text-decoration:none;font:700 13px Bricolage Grotesque,sans-serif;box-shadow:4px 4px 0 var(--c);transition:transform .1s,box-shadow .1s}
+.soc a:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--c)}.soc b{font-size:19px}
+/* platform / root filter */
+select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:14px Sora,sans-serif}
+.chips{display:flex;gap:8px;overflow-x:auto;max-width:1000px;margin:0 auto;padding:6px 16px 14px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:9px 15px;border-radius:99px;border:2px solid var(--ln);background:var(--card);color:var(--ink);font:600 13px Outfit,sans-serif;cursor:pointer;box-shadow:3px 3px 0 var(--ln);transition:transform .1s,box-shadow .1s}
+.chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ln)}
+.chip.on{background:var(--mt);color:#150e2e;border-color:#fff;box-shadow:3px 3px 0 var(--pk)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tg{font:700 10.5px Outfit,sans-serif;padding:3px 8px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff24;color:var(--ink);white-space:nowrap}
+.tg.rroot{background:#ff4f9a33;border-color:#ff4f9a}.tg.rnonroot{background:#27e0c326;border-color:var(--mt)}.tg.rboth{background:#7b5cff33;border-color:var(--ac)}
+
+/* ===== ANIME NEON-SAKURA THEME ===== */
+:root{--bg:#0b0720;--card:#1a1040;--ac:#8f6bff;--pk:#ff5ea8;--mt:#3df5e2;--ln:#3a2a72;--yl:#ffe566}
+body::before{background:radial-gradient(45% 38% at 15% 10%,#8f6bff66,transparent),radial-gradient(38% 32% at 90% 22%,#ff5ea855,transparent),radial-gradient(45% 38% at 55% 95%,#3df5e23d,transparent),radial-gradient(30% 25% at 5% 70%,#ffe5662a,transparent)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#ffffff26 1.3px,transparent 1.8px);background-size:15px 15px;-webkit-mask:linear-gradient(165deg,#000,transparent 55%);mask:linear-gradient(165deg,#000,transparent 55%)}
+.top{background:#0b0720cc}
+.top b,.hero h1,.au-card h1{font-family:'Bricolage Grotesque',Sora,sans-serif}
+.top b{background:linear-gradient(90deg,var(--pk),var(--yl),var(--mt));-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo{box-shadow:0 0 0 2px #fff,3px 3px 0 var(--pk)}
+
+/* sky layer: speed lines + moon + glow orbs */
+#fx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#fx .sl{position:absolute;left:50%;top:22vh;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(#ffffff0e 0 1.6deg,transparent 1.6deg 6deg);-webkit-mask:radial-gradient(circle,transparent 8%,#000 14%,transparent 52%);mask:radial-gradient(circle,transparent 8%,#000 14%,transparent 52%);animation:spin 120s linear infinite}
+#fx .moon{position:absolute;top:70px;right:-34px;width:170px;height:170px;border-radius:50%;box-shadow:inset -34px -12px 0 0 #ffe9a8,0 0 70px #ffe9a855;opacity:.5;transform:rotate(-18deg);animation:flt 9s ease-in-out infinite alternate}
+#fx .orb{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(70px);opacity:.28;animation:flt 14s ease-in-out infinite alternate}
+#fx .o1{background:var(--pk);left:-20vmax;top:30vh}#fx .o2{background:var(--mt);right:-22vmax;bottom:-10vh;animation-delay:-6s}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes flt{to{transform:translate3d(0,26px,0) rotate(-12deg)}}
+
+/* sakura petals + twinkle stars */
+#pt{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4}
+#pt i{position:absolute;left:var(--x);width:var(--s);height:calc(var(--s)*.72)}
+#pt .pe{top:-6vh;opacity:.85;background:linear-gradient(135deg,#fff0f7,#ff8cc4 60%,#ff5ea8);border-radius:150% 0 150% 0;filter:drop-shadow(0 0 5px #ff5ea899);animation:fall var(--d) linear var(--dl) infinite}
+#pt .st{top:var(--y);width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:tw 2.6s ease-in-out var(--dl) infinite}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0) rotateX(0)}50%{transform:translate3d(var(--sw),58vh,0) rotate(200deg) rotateX(180deg)}100%{transform:translate3d(calc(var(--sw)*-1),116vh,0) rotate(400deg) rotateX(360deg)}}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1) rotate(90deg)}}
+
+/* hero */
+.hero{position:relative}
+.hero::after{content:"桜";position:absolute;right:3%;top:0;font:800 clamp(130px,30vw,250px)/1 'Noto Serif JP',serif;color:var(--pk);opacity:.1;transform:rotate(8deg);pointer-events:none;z-index:-1}
+.hero h1,.au-card h1{background:linear-gradient(100deg,#fff 0,var(--pk) 28%,var(--yl) 52%,var(--mt) 78%,#fff 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 4px 0 #ff5ea8aa);animation:rise .8s cubic-bezier(.2,.8,.2,1),sheen 7s linear infinite}
+@keyframes sheen{to{background-position:260% 0}}
+.hero p{padding-left:12px;border-left:4px solid var(--pk)}
+
+/* manga-panel banner */
+.ban{border:3px solid #fff;border-radius:10px;box-shadow:6px 6px 0 var(--pk),12px 12px 0 var(--ac),0 26px 60px #000a}
+.ban::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#ffffff44 50%,transparent 60%);transform:translateX(-130%);animation:sweep 5s ease-in-out infinite}
+@keyframes sweep{60%,100%{transform:translateX(130%)}}
+
+/* ticker */
+.tick{background:linear-gradient(90deg,#ff5ea81f,#3df5e21f);border-block:2px solid #ffffff22;transform:rotate(-1deg);margin:28px 0 10px}
+.tick span::after{content:"✦";color:var(--yl);margin-left:30px}
+
+/* section titles */
+.sec h2{background:linear-gradient(transparent 60%,#ff5ea866 60%)}
+.sec h2::after{content:"✦";display:inline-block;color:var(--yl);margin-left:8px;font-size:.7em;animation:tw 2.4s ease-in-out infinite}
+
+/* chips */
+.chip{border-color:#ffffff2e;box-shadow:3px 3px 0 var(--ac)}
+.chip.on{background:linear-gradient(100deg,var(--yl),var(--pk));color:#1a0f45;border-color:#fff;box-shadow:3px 3px 0 var(--mt)}
+
+/* cards: cel-shaded + holo */
+.grid .card:nth-child(3n+1){--cc:var(--pk)}.grid .card:nth-child(3n+2){--cc:var(--mt)}.grid .card:nth-child(3n){--cc:var(--yl)}
+.card{--cc:var(--pk);background:linear-gradient(160deg,#2b1d63,#150c35);border:2px solid #ffffff30;border-radius:18px;box-shadow:5px 5px 0 var(--cc);animation:pop .55s cubic-bezier(.2,.9,.3,1.3) backwards}
+.card:hover{box-shadow:8px 8px 0 var(--cc),0 22px 44px #000a}
+.card::before{content:"✦";position:absolute;top:10px;right:13px;color:var(--cc);font-size:18px;animation:tw 2.8s ease-in-out infinite}
+.card img{box-shadow:0 0 0 2px #fff,4px 4px 0 var(--cc)}
+.grid .card:nth-child(2n){animation-delay:.07s}.grid .card:nth-child(3n){animation-delay:.14s}.grid .card:nth-child(4n){animation-delay:.21s}
+@keyframes pop{from{opacity:0;translate:0 26px;scale:.88}}
+.bn{background:var(--yl);color:#1a0f45;border:2px solid #1a0f45;box-shadow:2px 2px 0 var(--pk);animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(3deg) scale(1.1)}}
+.price{text-shadow:0 0 12px #3df5e288}
+
+/* dock + toast + auth */
+.dock{border:2px solid transparent;background:linear-gradient(#1a1040,#1a1040) padding-box,linear-gradient(120deg,var(--pk),var(--mt),var(--yl),var(--pk)) border-box;background-size:auto,300% 100%;animation:flow2 6s linear infinite}
+@keyframes flow2{to{background-position:0 0,300% 0}}
+#toast{background:var(--yl);color:#1a0f45;border:2px solid #1a0f45;box-shadow:4px 4px 0 var(--pk);font-weight:700}
+.au-card{border:2px solid #fff;box-shadow:6px 6px 0 var(--pk),12px 12px 0 var(--ac),0 30px 80px #000a}
+.sheet{border-top:3px solid var(--pk);box-shadow:0 -10px 40px #ff5ea844}
+.tg{box-shadow:1px 1px 0 #0006}
+
+/* tap / mouse sparkles */
+.sp{position:fixed;z-index:99;pointer-events:none;width:12px;height:12px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+
+/* ===== MONO INK THEME : white + black ===== */
+:root{--bg:#f4f3ef;--ink:#0a0a0a;--mut:#6a6a66;--card:#fff;--ac:#0a0a0a;--pk:#0a0a0a;--mt:#0a0a0a;--yl:#0a0a0a;--ln:#0a0a0a;--wa:#0a0a0a}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font-family:Outfit,Sora,system-ui,sans-serif}
+body::before{background:radial-gradient(circle at var(--cx,50%) var(--cy,30%),#00000014,transparent 38%);animation:none;inset:0}
+body::after{background-image:radial-gradient(#0000001c 1px,transparent 1.4px);background-size:14px 14px;-webkit-mask:none;mask:none}
+#fx .sl,#fx .moon,#fx .orb{display:none}
+.top{background:#f4f3efcc;border-bottom:2px solid var(--ink)}
+.top b{background:none;color:var(--ink);-webkit-text-fill-color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.logo{box-shadow:0 0 0 2px var(--ink),3px 3px 0 var(--ink)}
+.top .me i{background:var(--ink);color:#fff}
+.hero::after{content:"APK";color:transparent;-webkit-text-stroke:2px var(--ink);opacity:.1;font-family:'Bricolage Grotesque',sans-serif;transform:rotate(-6deg)}
+.hero h1,.au-card h1{background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);filter:none;text-shadow:4px 4px 0 #0000001f;animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+.hero p{border-left:4px solid var(--ink)}
+.ban{border:3px solid var(--ink);border-radius:6px;box-shadow:8px 8px 0 var(--ink)}
+.ban::after{background:linear-gradient(115deg,transparent 40%,#ffffff66 50%,transparent 60%)}
+.tick{background:var(--ink);border:0;transform:rotate(-1deg);padding:12px 0}
+.tick span{color:#fff}.tick span::after{content:"●";color:#fff;font-size:8px}
+.sec h2{background:linear-gradient(transparent 62%,#00000026 62%)}
+.sec h2::after{color:var(--ink)}
+.chip{background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);color:var(--ink)}
+.chip.on,.tabs button.on,.mode button.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:3px 3px 0 #00000055}
+.card,.grid .card:nth-child(n){--cc:var(--ink);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:10px;box-shadow:5px 5px 0 var(--ink);transition:transform .2s,box-shadow .2s,background .25s,color .25s}
+.card::after{mix-blend-mode:normal;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#ffffff22,transparent 45%)}
+.card:hover{background:var(--ink);color:#fff;box-shadow:9px 9px 0 #00000040}
+.card:hover small,.card:hover .price{color:#fff}
+.card::before{color:var(--ink);transition:color .25s}.card:hover::before{color:#fff}
+.card img{box-shadow:0 0 0 2px var(--ink),4px 4px 0 var(--ink)}
+.card:hover img{box-shadow:0 0 0 2px #fff}
+.price{color:var(--ink);text-shadow:none;font-weight:800}
+.bn{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.card:hover .bn{background:#fff;color:var(--ink)}
+.btn,.btn2{background:var(--ink);color:#fff!important;border:2px solid var(--ink)!important;box-shadow:4px 4px 0 #00000040}
+.btn.gh{background:#fff;color:var(--ink)!important;border:2px dashed var(--ink)!important;box-shadow:4px 4px 0 var(--ink)}
+.btn.wa,.btn.rd{background:var(--ink);box-shadow:4px 4px 0 #00000040}
+.btn:active,.btn2:active{box-shadow:1px 1px 0 #00000040}
+.buy{background:var(--ink);color:#fff;animation:none;box-shadow:none}
+.buy::before{border-color:#ffffffaa}
+.buy::after{background:linear-gradient(100deg,transparent,#ffffff88,transparent)}
+.dock{background:#fff;border:2px solid var(--ink);animation:none;box-shadow:5px 5px 0 var(--ink)}
+.dock button{color:var(--mut)}
+.dock button:hover,.dock button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.box,.sheet,.au-card{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink);backdrop-filter:none}
+.sheet{border-radius:18px 18px 0 0;border-top:3px solid var(--ink)}
+.au-card .orb{background:var(--ink);color:#fff;box-shadow:4px 4px 0 #00000040;border-radius:18px}
+.ct-box{background:#fff;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);border-radius:10px}
+.cr b{background:none;-webkit-text-fill-color:var(--ink);color:var(--ink)}
+.tabs button,.mode button,.item button{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.item{border-color:#0000002e}
+input,textarea,select{background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:8px}
+.drop{border-color:var(--ink);background:#0000000a}
+.bar{background:#0000001a}.bar i{background:var(--ink)}
+.tg{background:#fff;border:1.5px solid var(--ink);color:var(--ink)}
+.tg.rroot{background:var(--ink);color:#fff}.tg.rnonroot{background:#fff}.tg.rboth{background:#0000001a}
+.soc a{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#toast{background:var(--ink);color:#fff;border:2px solid #fff;box-shadow:4px 4px 0 #00000055}
+.ov{background:#000b}
+::selection{background:var(--ink);color:#fff}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.buy:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#pt .pe{background:#0a0a0a;border-radius:50%;height:var(--s);filter:none;opacity:.35}
+#pt .st{background:var(--ink)}
+.sp{background:var(--ink)!important}
+.top .me{background:none;border:0;font:inherit;cursor:pointer}.top .me .wbal{background:var(--ink);color:#fff;border-radius:20px;padding:2px 10px;font-weight:700}
+.keycard{font:700 18px ui-monospace,monospace;word-break:break-all;background:#0a0a0a;color:#fff;padding:16px;border-radius:12px;margin:12px 0;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+.tmr{font:800 56px Bricolage Grotesque,sans-serif;margin:6px 0}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+.adm .tabs{flex-wrap:wrap}
+.pmi{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:#fff;font-weight:800;font-family:Bricolage Grotesque,sans-serif;flex:none;vertical-align:middle;margin-right:6px}
+.chip.pm{display:inline-flex;align-items:center}
+.amt{text-align:center;font:800 46px Bricolage Grotesque,sans-serif;margin:8px 0 14px}
+.or{text-align:center;color:var(--mut);font-weight:700;margin:14px 0 0}
+.inc{background:var(--ink);color:#fff;border-radius:14px;padding:20px;margin-bottom:12px;box-shadow:6px 6px 0 #00000040}
+.inc small{opacity:.7;letter-spacing:.08em;font-weight:700}
+.incv{font:800 clamp(40px,13vw,62px) Bricolage Grotesque,sans-serif;line-height:1.1;margin:4px 0 12px}
+.incr{display:flex;flex-wrap:wrap;gap:8px}.incr span{background:#ffffff1f;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:600}
+.alert{width:100%;padding:13px;margin-bottom:12px;border-radius:12px;border:2px solid var(--ink);background:#fff;font:700 14px Outfit,sans-serif;color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 var(--ink);animation:wob2 1.6s ease-in-out infinite}
+@keyframes wob2{50%{transform:translateX(4px)}}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stc{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px;box-shadow:4px 4px 0 var(--ink)}
+.stc small{color:var(--mut);display:block}.sti{font-size:20px}.stv{font:800 22px Bricolage Grotesque,sans-serif;word-break:break-word;margin:2px 0}
+.chart{display:flex;gap:6px;height:150px;margin-top:12px}.chart>div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:11px}
+.chart i{width:100%;background:var(--ink);border-radius:5px 5px 0 0;display:block;animation:gr .6s ease backwards}.chart em{font-style:normal;font-size:9px;color:var(--mut);margin-bottom:2px}.chart span{margin-top:4px}
+@keyframes gr{from{height:0!important}}
+
+/* ===== APK LIST ===== */
+/* ===== NOCTURNE : midnight glass + aurora ===== */
+:root{--bg:#07070f;--ink:#f4f1ff;--mut:#a29fc6;--card:#ffffff0d;--ac:#8b5cf6;--ac2:#ff3d81;--pk:#ff3d81;--mt:#22d3ee;--yl:#ffd166;--ln:#ffffff1c;--wa:#25d366;--spr:cubic-bezier(.34,1.56,.64,1);--g:linear-gradient(120deg,#8b5cf6,#ff3d81)}
+html{background:var(--bg);min-height:100%}body{color:var(--ink)}
+body{font-family:Outfit,Sora,system-ui,sans-serif;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(34% 28% at 12% 6%,#8b5cf655,transparent),radial-gradient(30% 26% at 95% 20%,#ff3d8142,transparent),radial-gradient(36% 30% at 60% 100%,#22d3ee33,transparent),radial-gradient(26% 22% at 0% 70%,#8b5cf633,transparent)}
+@keyframes aur2{to{transform:translate3d(3%,2%,0) scale(1.1) rotate(2deg)}}
+body::after{content:"";display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(#ffffff09 1px,transparent 1px),linear-gradient(90deg,#ffffff09 1px,transparent 1px);background-size:42px 42px;-webkit-mask:radial-gradient(ellipse at 50% 0,#000,transparent 72%);mask:radial-gradient(ellipse at 50% 0,#000,transparent 72%)}
+#pt,#fx{display:none}
+.sp{background:linear-gradient(135deg,#c4b5fd,#ff3d81)!important;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)!important;filter:drop-shadow(0 0 5px #ff3d81)}
+::selection{background:#8b5cf6;color:#fff}
+.top{background:#07070fb3;backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border-bottom:1px solid #ffffff14;box-shadow:none}
+.top b{background:linear-gradient(100deg,#fff,#c4b5fd 60%,#ff8fb8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.logo{border-radius:13px;box-shadow:0 0 0 1px #ffffff2a,0 6px 20px -4px #8b5cf6aa}
+.top .me{background:#ffffff0f;border:1px solid #ffffff22;border-radius:99px;padding:4px 5px 4px 4px;color:var(--ink);transition:transform .35s var(--spr)}
+.top .me:active{transform:scale(.94)}
+.top .me i{background:var(--g);color:#fff}
+.top .me .wbal{background:var(--g);color:#fff;padding:3px 11px;box-shadow:0 6px 16px -6px #ff3d81}
+.hero::after{display:none}
+.hero h1,.au-card h1{background:linear-gradient(100deg,#fff 0,#c4b5fd 30%,#ff8fb8 55%,#67e8f9 80%,#fff 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none;animation:rise .9s var(--spr) backwards,sheen 9s linear infinite;font-size:clamp(40px,11vw,76px)}
+.hero p{border:0;padding:0;color:var(--mut);font-size:16px}
+.ban{border:1px solid #ffffff26;border-radius:28px;box-shadow:0 30px 60px -24px #8b5cf6cc,0 0 0 6px #ffffff07}
+.tick{background:#ffffff0a;border:1px solid #ffffff14;border-radius:99px;transform:none;margin:22px 16px 6px;padding:11px 0;}
+@media(min-width:1000px){.tick{max-width:968px;margin-inline:auto}}
+.tick span{color:var(--ink)}.tick span::after{content:"✦";color:#ff3d81;font-size:12px;margin-left:30px}
+.sec h2{background:none;font-size:30px;letter-spacing:-.03em;color:var(--ink)}.sec h2::after{content:none}
+.sec h2 small{background:#ffffff12;border:1px solid #ffffff1a;border-radius:99px;padding:3px 11px;font-size:13px;color:var(--mut)}
+.chip{background:#ffffff0d;color:var(--ink);border:1px solid #ffffff1f;border-radius:99px;box-shadow:none;transition:transform .35s var(--spr),background .25s,box-shadow .25s}
+.chip:active{transform:scale(.93)}
+.chip.on,.tabs button.on,.mode button.on{background:var(--g);color:#fff;border-color:transparent;box-shadow:0 10px 24px -10px #ff3d81}
+.card,.grid .card:nth-child(n){position:relative;background:linear-gradient(160deg,#1c1a33,#0f0e1e);color:var(--ink);border:1px solid #ffffff1c;border-radius:26px;box-shadow:0 24px 44px -28px #000,inset 0 1px 0 #ffffff12;transition:transform .45s var(--spr),box-shadow .3s,border-color .3s}
+.card:hover,.grid .card:nth-child(n):hover{background:linear-gradient(160deg,#241f45,#130f27);color:var(--ink);border-color:#8b5cf688;box-shadow:0 30px 60px -26px #8b5cf6dd,inset 0 1px 0 #ffffff1c}
+.card:active{scale:.97}
+.card small,.card:hover small{color:var(--mut)}
+.card::before,.card:hover::before{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;font-size:0;background:linear-gradient(90deg,transparent,#c4b5fd,transparent);opacity:.8;animation:none;color:transparent}
+.card::after{mix-blend-mode:normal;background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#8b5cf633,transparent 55%)}
+.card img,.card:hover img{border-radius:20px;box-shadow:0 0 0 1px #ffffff26,0 14px 28px -10px #8b5cf6bb}
+.price,.card:hover .price{background:linear-gradient(90deg,#c4b5fd,#ff8fb8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;text-shadow:none;font-weight:800}
+.bn,.card:hover .bn{background:var(--g);color:#fff;border:0;border-radius:99px;box-shadow:0 8px 18px -8px #ff3d81;transform:none;animation:none;padding:6px 13px}
+.stb{position:absolute;top:12px;right:12px;font:700 10.5px Outfit,sans-serif;padding:4px 9px;border-radius:99px;color:var(--c);border:1px solid var(--c);background:#07070fcc;z-index:2;white-space:nowrap}
+.card.blk img{filter:grayscale(.7) brightness(.75)}.card.blk .bn{background:#ffffff14;color:var(--mut);box-shadow:none}
+.stbox{--c:#fbbf24;margin:14px 0;padding:14px 16px;border-radius:20px;border:1px solid var(--c);background:linear-gradient(135deg,#ffffff0a,#ffffff04);position:relative;overflow:hidden}
+.stbox::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.stbox b{color:var(--c);font-size:16px}.stbox p{margin:6px 0 0;color:var(--ink);line-height:1.5}
+.ck{display:flex!important;align-items:center;gap:10px;margin:12px 0 0!important;color:var(--ink)!important;font-size:14px!important;font-weight:600}.ck input{width:20px;height:20px;accent-color:#ff3d81;flex:none}
+.plist{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.plist span{display:flex;flex-direction:column;padding:9px 14px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff1a;font-weight:800;color:#c4b5fd}.plist b{font:600 11px Outfit;color:var(--mut)}
+.btn,.btn2{background:var(--g);color:#fff!important;border:0!important;border-radius:16px;box-shadow:0 14px 28px -12px #ff3d81!important;transition:transform .35s var(--spr),box-shadow .25s}
+.btn:active,.btn2:active{transform:scale(.95);box-shadow:0 4px 10px -4px #ff3d81!important}
+.btn.gh{background:#ffffff0d;color:var(--ink)!important;border:1px solid #ffffff24!important;box-shadow:none!important}
+.btn.wa{background:linear-gradient(135deg,#25d366,#0e9f4f);box-shadow:0 14px 28px -12px #25d366!important}
+.btn.rd{background:linear-gradient(135deg,#ff6b6b,#e11d48);box-shadow:0 14px 28px -12px #e11d48!important}
+.buy{background:linear-gradient(110deg,#8b5cf6,#ff3d81,#8b5cf6);background-size:250% 100%;-webkit-mask:none;mask:none;border-radius:18px;padding:16px 22px;color:#fff;box-shadow:0 18px 34px -14px #ff3d81;animation:flow 5s linear infinite;transition:transform .35s var(--spr);margin-top:14px}
+.buy::before{display:none}.buy:active{transform:scale(.96)}
+.buy.dis,.buy:disabled{background:#ffffff12;color:var(--mut);box-shadow:none;animation:none;cursor:not-allowed}.buy.dis::after,.buy:disabled::after{display:none}
+.dock{display:grid;grid-template-columns:1fr 1fr 1.2fr 1fr 1fr;align-items:end;gap:0;width:min(94vw,440px);padding:8px 6px 9px;background:#0d0d1bdd;backdrop-filter:blur(28px) saturate(1.6);-webkit-backdrop-filter:blur(28px) saturate(1.6);border:1px solid #ffffff22;border-radius:30px;box-shadow:0 26px 50px -14px #000,inset 0 1px 0 #ffffff16;animation:dockin .8s var(--spr) both;overflow:visible}
+@keyframes dockin{from{transform:translate(-50%,130%)}}
+.dock button{width:auto;min-width:0;padding:8px 0 4px;border:0;background:none;border-radius:18px;color:var(--mut);font:600 10.5px Outfit,sans-serif;gap:3px;transition:transform .35s var(--spr),color .2s}
+.dock button:hover{transform:none;border:0;background:none;color:var(--ink)}
+.dock button:active{transform:scale(.88)}
+.dock svg{width:22px;height:22px;transition:transform .4s var(--spr)}.dock button:hover svg{transform:translateY(-3px)}
+.dock .fab{position:relative;margin-top:-36px;color:#ff8fb8;padding-top:0}
+.dock .fab .fi{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--g);box-shadow:0 14px 30px -6px #ff3d81,0 0 0 6px #07070f,0 0 0 7px #ffffff22;animation:fabp 2.8s ease-in-out infinite;transition:transform .4s var(--spr)}
+.dock .fab:active .fi{transform:scale(.88) rotate(90deg)}
+.dock .fab svg{width:28px;height:28px;stroke:#fff;stroke-width:2.6}.dock .fab:hover svg{transform:none}
+@keyframes fabp{50%{box-shadow:0 14px 40px -4px #ff3d81,0 0 0 6px #07070f,0 0 0 7px #ffffff22,0 0 0 14px #ff3d8122}}
+.box,.sheet,.au-card,.ct-box{background:#0f0f20;color:var(--ink);border:1px solid #ffffff1c;border-radius:26px;box-shadow:0 20px 44px -24px #000}
+.box{background:#ffffff08;border-radius:22px;box-shadow:none}
+.sheet{border-radius:34px 34px 0 0;border-bottom:0;box-shadow:0 -24px 70px -24px #8b5cf688;animation:sheetup .55s cubic-bezier(.22,1.2,.36,1)}
+@keyframes sheetup{from{transform:translateY(100%)}}
+.sheet::before{content:"";display:block;width:44px;height:5px;border-radius:9px;background:#ffffff33;margin:-8px auto 16px}
+.ov{background:#03030ae6;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.au-card{border-radius:34px;box-shadow:0 30px 80px -26px #8b5cf6dd}
+.au-card .orb{background:var(--g);border-radius:26px;box-shadow:0 16px 34px -10px #ff3d81}
+.ct-box{background:linear-gradient(135deg,#8b5cf630,#ff3d8118 60%,#22d3ee18)}
+.cr b{background:var(--g);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+input,textarea,select{background:#ffffff0a;color:var(--ink);border:1px solid #ffffff22;border-radius:14px;padding:13px;transition:border-color .2s,box-shadow .2s}
+input::placeholder,textarea::placeholder{color:#7c79a3}
+input:focus,textarea:focus,select:focus{outline:none;border-color:#8b5cf6;box-shadow:0 0 0 4px #8b5cf633}
+select option{background:#12122a;color:#fff}
+.btn:focus-visible,.buy:focus-visible{outline:3px solid #8b5cf6aa;outline-offset:3px}
+.tabs button,.mode button,.item button{background:#ffffff0d;color:var(--ink);border:1px solid #ffffff1f;border-radius:14px;box-shadow:none;transition:transform .35s var(--spr)}
+.tabs button:active,.mode button:active{transform:scale(.94)}
+.drop{border:2px dashed #8b5cf688;background:#8b5cf610;border-radius:20px;color:var(--ink)!important}
+.bar{background:#ffffff14}.bar i{background:var(--g)}
+.tg{background:#ffffff0f;border:1px solid #ffffff22;border-radius:99px;color:var(--ink);box-shadow:none}
+.tg.rroot{background:#ff3d8122;color:#ff8fb8;border-color:#ff3d8166}.tg.rnonroot{background:#22d3ee1c;color:#67e8f9;border-color:#22d3ee66}.tg.rboth{background:#8b5cf630;color:#c4b5fd;border-color:#8b5cf688}
+.soc a{background:#ffffff0d;color:var(--ink);border:1px solid #ffffff22;border-radius:18px;box-shadow:none;transition:transform .35s var(--spr)}.soc a:active{transform:scale(.95)}
+#toast{background:#12122aee;color:#fff;border:1px solid #8b5cf6aa;border-radius:99px;padding:12px 20px;box-shadow:0 14px 40px -8px #8b5cf6aa;font-weight:600;}
+.keycard{background:linear-gradient(135deg,#2a1b6e,#6a1b6b);border:1px solid #ffffff26;border-radius:20px;box-shadow:0 16px 34px -14px #8b5cf6;color:#fff}
+.inc{background:var(--g);border-radius:28px;box-shadow:0 24px 44px -18px #ff3d81}
+.stc{background:#ffffff0a;border:1px solid #ffffff1c;border-radius:22px;box-shadow:none}
+.alert{background:#ffd16614;border:1px solid #ffd16688;color:#ffd166;border-radius:18px;box-shadow:none}
+.chart i{background:linear-gradient(180deg,#ff3d81,#8b5cf6);border-radius:8px 8px 3px 3px}
+.item{border-color:#ffffff14}.item span{min-width:0}
+.rpl{position:absolute;border-radius:50%;background:#ffffff40;transform:scale(0);animation:rpl .65s ease-out forwards;pointer-events:none}
+.chip .rpl,.plan .rpl,.pm .rpl{background:#8b5cf655}
+@keyframes rpl{to{transform:scale(1);opacity:0}}
+.pmi{border-radius:9px;box-shadow:0 0 0 1px #ffffff22}
+.chip.pm{display:inline-flex;align-items:center}
+.stp{display:flex;align-items:center;gap:10px;margin:20px 0 10px;font:700 15px Bricolage Grotesque,sans-serif}.stp i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Outfit;font-style:normal;background:var(--g);box-shadow:0 6px 14px -5px #ff3d81}
+.bimg{width:60px;height:60px;border-radius:18px;object-fit:cover;box-shadow:0 0 0 1px #ffffff26,0 12px 24px -8px #8b5cf6}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px}
+.plan{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:18px;border:1px solid #ffffff1f;background:#ffffff08;color:var(--ink);font:500 13px Outfit,sans-serif;text-align:left;cursor:pointer;position:relative;transition:transform .35s var(--spr),border-color .25s,background .25s}
+.plan b{font-weight:700}.plan span{color:#c4b5fd;font-weight:800;font-size:15px}.plan:active{transform:scale(.95)}
+.plan.on{border-color:#ff3d81;background:linear-gradient(135deg,#8b5cf62e,#ff3d8124);box-shadow:0 12px 26px -14px #ff3d81}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.qty{display:inline-flex;align-items:center;gap:4px;background:#ffffff0a;border:1px solid #ffffff1f;border-radius:99px;padding:5px}
+.qty button{width:42px;height:42px;border-radius:50%;border:0;background:var(--g);color:#fff;font:700 24px/1 Outfit,sans-serif;cursor:pointer;box-shadow:0 8px 16px -8px #ff3d81;transition:transform .3s var(--spr)}
+.qty button:active{transform:scale(.85)}.qty button:disabled{background:#ffffff14;box-shadow:none;color:#ffffff55;cursor:not-allowed}
+.qty b{min-width:46px;text-align:center;font:800 22px Bricolage Grotesque,sans-serif}
+.qt{text-align:right}.qt small{display:block;color:var(--mut)}.qt b{font:800 30px Bricolage Grotesque,sans-serif;background:var(--g);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pms{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pm{position:relative;display:flex;flex-direction:column;padding:0;border-radius:22px;border:1px solid #ffffff1f;background:#ffffff08;color:var(--ink);cursor:pointer;overflow:hidden;font-family:Outfit,sans-serif;transition:transform .35s var(--spr),border-color .25s,box-shadow .25s}
+.pm:active{transform:scale(.96)}
+.pmg{height:94px;display:flex;align-items:center;justify-content:center;gap:0;font-size:46px}.pmg .pmi{margin:0 -5px;border:2px solid #0f0f20;border-radius:12px}.pmg .wi{filter:drop-shadow(0 8px 14px #ff3d8188)}
+.pml{padding:11px 6px;text-align:center;font:700 11.5px Outfit,sans-serif;letter-spacing:.04em;text-transform:uppercase;background:#ffffff0d;color:var(--mut)}
+.pm.on{border-color:#ff3d81;box-shadow:0 16px 34px -16px #ff3d81,0 0 0 1px #ff3d81}
+.pm.on .pml{background:var(--g);color:#fff}
+.pm.on::before{content:"✓";position:absolute;top:8px;left:8px;width:22px;height:22px;border-radius:50%;background:var(--g);display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;z-index:2}
+.info{margin:14px 0 4px;color:var(--mut);line-height:1.5}.info b{color:var(--ink)}.warn{color:#ffd166;font-weight:600;margin:6px 0 0}
+.kr{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border-radius:16px;background:linear-gradient(135deg,#2a1b6e,#6a1b6b);border:1px solid #ffffff22}
+.kr span{flex:1;font:700 15px ui-monospace,monospace;word-break:break-all;color:#fff}.kr button{border:0;background:#ffffff22;border-radius:12px;padding:8px 10px;color:#fff;cursor:pointer;font-size:15px}
+.ost{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#ffffff12;white-space:nowrap}.ost.s-delivered{color:#34d399;background:#34d39918}.ost.s-refunded{color:#ff8fb8;background:#ff3d8118}.ost.s-pending,.ost.s-processing{color:#ffd166;background:#ffd16618}
+.qb{display:inline-block;background:var(--g);border-radius:99px;padding:1px 9px;font-size:12px;color:#fff;-webkit-text-fill-color:#fff}
+select.qs{width:auto;max-width:100%;margin-top:6px;padding:6px 10px;font-size:12px;border-radius:99px}
+.pf-head{display:flex;gap:14px;align-items:center}
+.pf-av{width:64px;height:64px;border-radius:22px;flex:none;display:grid;place-items:center;font:800 28px Bricolage Grotesque,sans-serif;color:#fff;background:var(--g);box-shadow:0 14px 28px -10px #ff3d81}
+.pf-bal{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;padding:16px 18px;border-radius:22px;background:linear-gradient(135deg,#8b5cf62a,#ff3d8120);border:1px solid #ffffff1f}
+.pf-bal b{font:800 26px Bricolage Grotesque,sans-serif;background:var(--g);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .card{animation:pop .7s var(--spr) backwards}
+.sec,.chips,.ban,.hero p{animation:rise .8s var(--spr) backwards}
+@keyframes pop{from{opacity:0;translate:0 30px;scale:.9}}
+
+.apkhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px}
+.apadd{width:46px;height:46px;border-radius:50%;border:0;background:var(--g);color:#fff;font:700 28px/1 Outfit,sans-serif;cursor:pointer;box-shadow:0 10px 22px -8px #ff3d81;transition:transform .3s var(--spr)}.apadd:active{transform:scale(.85) rotate(90deg)}
+.apkr{background:#ffffff08;border:1px solid #ffffff1c;border-radius:20px;padding:12px;margin:10px 0}
+.apkh{display:flex;gap:8px;align-items:center}.apkh .apn{flex:1;min-width:0}
+.apx{flex:none;width:46px;height:46px;border-radius:14px;border:1px solid #ff6b6b66;background:#ff6b6b1f;font-size:18px;cursor:pointer;transition:transform .3s var(--spr)}.apx:active{transform:scale(.88)}
+.apd{margin-top:8px;padding:10px;font-size:13px;text-align:center;display:block}
+.btn.dl{margin-top:8px}
+
+/* LIVE CHAT */
+.cfab{position:fixed;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:15;width:54px;height:54px;border-radius:50%;border:0;background:var(--g,linear-gradient(135deg,#8b5cf6,#ec4899));color:#fff;font-size:24px;box-shadow:0 10px 26px -6px #8b5cf6aa;cursor:pointer}
+.cfab i{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;background:#ef4444;color:#fff;font:700 12px/20px sans-serif;font-style:normal;text-align:center;display:none;padding:0 5px}
+.chat{display:flex;flex-direction:column;height:78vh;max-height:640px}
+.chat h2{margin:0 0 8px}
+.cmsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.cm{max-width:82%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.45;word-break:break-word;white-space:pre-wrap}
+.cm.u{align-self:flex-end;background:var(--g,linear-gradient(135deg,#8b5cf6,#ec4899));color:#fff;border-bottom-right-radius:4px}
+.cm.a{align-self:flex-start;background:#ffffff14;border:1px solid #ffffff1c;border-bottom-left-radius:4px}
+.cm small{display:block;opacity:.65;font-size:11px;margin-top:3px}
+.cm img{max-width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.cbar{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.cbar textarea{flex:1;min-height:42px;max-height:110px;resize:none;margin:0}
+.cbar button{width:44px;height:44px;border-radius:50%;border:0;font-size:19px;cursor:pointer;flex:none}
+.cbar .cs{background:var(--g,linear-gradient(135deg,#8b5cf6,#ec4899));color:#fff}
+.cbar .cp{background:#ffffff1a;color:inherit}
+.cprev{display:none;align-items:center;gap:8px;margin-top:6px;font-size:13px}
+.cprev img{width:44px;height:44px;object-fit:cover;border-radius:8px}
+
+/* THEME EDITOR + EFFECTS */
+.efab{position:fixed;left:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:15;width:50px;height:50px;border-radius:50%;border:1px solid #ffffff33;background:#0d0d1bf0;color:#fff;font-size:22px;cursor:pointer}
+#thed{max-height:56vh;pointer-events:auto;box-shadow:0 -10px 50px #000c}
+#thed details{border:1px solid #ffffff1c;border-radius:16px;padding:10px 12px;margin:8px 0;background:#ffffff08}
+#thed summary{font-weight:800;cursor:pointer;padding:4px 0}
+#thed label{display:block;margin:10px 0 4px;font-size:13px;color:var(--mut)}
+#thed .thr{display:flex;gap:8px;align-items:center}
+#thed .thr input[type=color]{width:56px;height:42px;padding:2px;border-radius:10px;flex:none}
+#thed .thr .btn{width:auto;margin:0;padding:8px 12px}
+#thed input[type=range]{width:100%;padding:0}
+#thed .thp{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#thed .thp button{border:0;border-radius:99px;padding:8px 14px;font-weight:700;color:#fff;cursor:pointer}
+#thed .thh{display:flex;gap:8px;position:sticky;top:-20px;z-index:2;background:inherit;padding:6px 0}
+#thed .thh .btn{margin:0}
+#thp{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#thp span{position:absolute;top:-30px;opacity:.65;animation:thfall linear infinite}
+@keyframes thfall{to{transform:translateY(108vh) rotate(360deg)}}
+@keyframes thf{50%{transform:translateY(-8px)}}
+@keyframes thin{from{opacity:0;transform:translateY(26px) scale(.95)}}
+html[data-ahover=lift] .card:hover{transform:translateY(-8px)!important}
+html[data-ahover=glow] .card:hover{box-shadow:0 0 34px -4px var(--ac)!important}
+html[data-aenter="1"] .card{animation:thin .7s cubic-bezier(.2,.8,.2,1) both}
+html[data-aenter="1"] .card:nth-child(2n){animation-delay:.1s}
+html[data-afab="0"] .dock .fab .fi{animation:none!important}
+html[data-abtn="0"] .buy{animation:none!important}
+html[data-atick="0"] .tick{display:none!important}
+
+/* CHAT FILE + MUSIC + UI STYLES + LITE */
+button,a,.card,.chip,.tabs button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cm video{max-width:100%;border-radius:10px;display:block;margin-bottom:6px}
+.cm .cfile{display:block;padding:8px 10px;border-radius:10px;background:#00000033;color:inherit;text-decoration:none;font-weight:600;margin-bottom:4px;word-break:break-all}
+.musb{position:fixed;right:14px;bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:15;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff33;background:#0d0d1bf0;color:#fff;font-size:20px;cursor:pointer}
+.musb.on{animation:musp 1.6s ease-in-out infinite}@keyframes musp{50%{box-shadow:0 0 0 8px #ffffff14}}
+#mup{position:fixed;right:14px;bottom:calc(214px + env(safe-area-inset-bottom,0px));z-index:16;width:min(86vw,300px);padding:14px;border-radius:22px;background:#12122aF2;color:#fff;border:1px solid #ffffff26;box-shadow:0 18px 50px #000a}
+#mup b{display:block;margin-bottom:8px}
+#mup .mt{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-radius:12px;background:#ffffff0d;color:inherit;margin:4px 0;font:600 13px inherit;cursor:pointer}
+#mup .mt.on{background:#ffffff26}
+#mup .mc{display:flex;gap:8px;margin:10px 0}#mup .mc button{flex:1;height:42px;border:0;border-radius:12px;background:#ffffff1a;color:#fff;font-size:18px;cursor:pointer}
+#mup input[type=range]{width:100%;padding:0}
+html[data-afx="0"] #fx,html[data-afx="0"] #pt,html[data-afx="0"] .sp{display:none!important}
+html[data-perf=lite] *,html[data-perf=lite] *::before,html[data-perf=lite] *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+html[data-perf=lite] .card,html[data-perf=lite] .btn,html[data-perf=lite] .buy,html[data-perf=lite] .box,html[data-perf=lite] .sheet,html[data-perf=lite] .dock,html[data-perf=lite] .top,html[data-perf=lite] .fi{box-shadow:none!important}
+html[data-perf=lite] #fx,html[data-perf=lite] #pt,html[data-perf=lite] .sp,html[data-perf=lite] #thp,html[data-perf=lite] body::after{display:none!important}
+html[data-perf=lite] .buy,html[data-perf=lite] .dock .fab .fi,html[data-perf=lite] .tick>div,html[data-perf=lite] body::before,html[data-perf=lite] .hero h1,html[data-perf=lite] .card{animation:none!important}
+
+/* THEME GALLERY + MUSIC PLAYER + ANIMATIONS */
+.thg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.thc{position:relative;text-align:left;border:1.5px solid #ffffff1f;border-radius:18px;padding:12px;color:#fff;cursor:pointer;overflow:hidden;min-height:92px;transition:transform .3s cubic-bezier(.32,.72,0,1)}
+.thc:active{transform:scale(.95)}
+.thc.on{border-color:#fff;box-shadow:0 0 0 2px #ffffff55}
+.thc .thd{display:block;width:100%;height:18px;border-radius:99px;margin-bottom:10px}
+.thc b{display:block;font-size:14px}.thc small{display:block;opacity:.7;font-size:11px;margin-top:2px}
+.thc .tk{position:absolute;top:8px;right:10px;font-size:16px;display:none}.thc.on .tk{display:block}
+.musb{display:grid;place-items:center;overflow:hidden}
+.musb .meq{height:18px}
+.meq{display:inline-flex;gap:3px;align-items:flex-end;height:26px}
+.meq i{display:block;width:4px;height:30%;border-radius:3px;background:var(--g,#8b5cf6);transform-origin:bottom}
+.meq.on i{animation:eqb .9s ease-in-out infinite}
+.meq.on i:nth-child(2){animation-delay:-.2s;animation-duration:.7s}.meq.on i:nth-child(3){animation-delay:-.5s;animation-duration:1.1s}.meq.on i:nth-child(4){animation-delay:-.1s;animation-duration:.8s}.meq.on i:nth-child(5){animation-delay:-.7s;animation-duration:1s}
+@keyframes eqb{0%,100%{height:25%}50%{height:100%}}
+#mup{animation:mupin .45s cubic-bezier(.32,.72,0,1);text-align:center;background:linear-gradient(160deg,#1a1a3aF5,#0c0c1dF5)}
+@keyframes mupin{from{opacity:0;transform:translateY(24px) scale(.92)}}
+#mup .mdisc{width:120px;height:120px;margin:4px auto 10px;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#111 0 2px,#1c1c1c 2px 4px),#111;box-shadow:0 10px 30px -8px #000,0 0 0 3px #ffffff1a;display:grid;place-items:center;position:relative}
+#mup .mdisc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#ffffff00,#ffffff2e,#ffffff00 30%,#ffffff22 55%,#ffffff00 80%)}
+#mup .mdisc i{width:44px;height:44px;border-radius:50%;background:var(--g,linear-gradient(120deg,#8b5cf6,#ff3d81));box-shadow:0 0 0 5px #0008;position:relative}
+#mup .mdisc i::after{content:"";position:absolute;inset:16px;border-radius:50%;background:#0b0b14}
+#mup .mdisc.sp{animation:spin 5s linear infinite;box-shadow:0 10px 36px -6px var(--ac,#8b5cf6),0 0 0 3px #ffffff22}
+@keyframes spin{to{transform:rotate(360deg)}}
+#mup .mti{font-weight:800;font-size:15px;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mup .mpg{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.8;margin:6px 0}
+#mup .mpg input{flex:1}
+#mup .mc{align-items:center;justify-content:center}
+#mup .mc button{flex:none;width:46px;height:46px;border-radius:50%;transition:transform .25s cubic-bezier(.32,.72,0,1)}
+#mup .mc button:active{transform:scale(.86)}
+#mup .mc button.pp{width:60px;height:60px;font-size:22px;background:var(--g,linear-gradient(120deg,#8b5cf6,#ff3d81));box-shadow:0 10px 24px -8px var(--ac,#8b5cf6)}
+#mup .ml{max-height:112px;overflow:auto;margin-top:6px}
+#mup .mt{display:flex;align-items:center;gap:8px;text-align:left}
+#mup .mt .meq{height:14px}
+@keyframes uiin-spring{0%{opacity:0;transform:scale(.86) translateY(14px)}60%{transform:scale(1.03)}100%{opacity:1;transform:none}}
+@keyframes uiin-rise{from{opacity:0;transform:translateY(28px)}}
+@keyframes uiin-slide{from{opacity:0;transform:translateX(-26px)}}
+@keyframes uiin-zoom{from{opacity:0;transform:scale(.8)}}
+@keyframes uihero{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
+@keyframes uisheet{from{transform:translateY(100%)}}
+@keyframes uiglow{50%{box-shadow:0 0 30px -4px var(--ac)}}
+
+.bk{width:38px;height:38px;border-radius:50%;border:1px solid #ffffff26;background:#ffffff12;color:inherit;font-size:20px;cursor:pointer;flex:none;margin-right:8px}
+.herocta{display:inline-block;width:auto;margin-top:18px;padding:13px 26px}
+.pgh{margin-top:14px}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:vtreveal .75s cubic-bezier(.32,.72,0,1)}
+@keyframes vtreveal{from{clip-path:circle(0% at 50% 88%)}to{clip-path:circle(150% at 50% 88%)}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+const SUPABASE_URL='https://vzokwfvauewdmiyrgoqk.supabase.co';
+const SUPABASE_KEY='sb_publishable_oAwsnY12Ny8QVA-EOXDBzA_FMf2NWMB';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={settings:{},banners:[],apps:[]},bt,E=null,TAB='dash',lastSnap='';
+let PAGE=/^\/panel\/?$/.test(location.pathname)?'panel':'home',PUSHED=0,EXIT_T=0,SHEET=null,BACKING=false,OB;
+let SP0=(()=>{const m=location.pathname.match(/^\/(orders|keys|wallet|profile|chat)\/?$/);return m?m[1]:null})();
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2500)}
+const paid=a=>(a.plans||[]).length>0||a.price>0;
+const pt=a=>(a.plans||[]).length?Math.min(...a.plans.map(p=>+p.price))+' ৳ theke':a.price>0?a.price+' ৳':'Free';
+const planTxt=a=>(a.plans||[]).length?'Dam:\n'+a.plans.map(p=>'• '+p.label+' = '+p.price+' ৳').join('\n'):a.price>0?'Dam: '+a.price+' ৳':'Dam: Free';
+function parsePlans(t){return t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.+?)[\s=:]+(\d+(?:\.\d+)?)\s*(?:৳|tk|taka|টাকা)?\s*$/i);return m?{label:m[1].trim(),price:Number(m[2])}:null}).filter(Boolean)}
+let CUR=null,FILT='all';
+const PL={android:'🤖 Android',ios:'🍎 iOS',pc:'💻 PC'},RT={root:'Root',nonroot:'Non-Root',both:'Non-Root & iOS'};
+const badges=a=>{const p=PL[a.platform]?a.platform:'android',r=a.root_type||'nonroot';return `<div class="tags"><span class="tg">${PL[p]}</span>${p==='android'&&RT[r]?`<span class="tg r${r}">${RT[r]}</span>`:''}</div>`};
+const match=(a,f)=>{const p=a.platform||'android',r=a.root_type||'nonroot';
+  if(f==='ios')return p==='ios'||(p==='android'&&r==='both');if(f==='pc')return p==='pc';
+  if(f==='root')return p==='android'&&r==='root';
+  if(f==='nonroot')return p==='android'&&(r==='nonroot'||r==='both');return true};
+const AS={active:{l:'Available',i:'✅',c:'#34d399',buy:1,m:''},updating:{l:'Update cholche',i:'🔄',c:'#38bdf8',buy:0,m:'Panel ekhon update hocche. Update sesh hole abar kena jabe.'},maintenance:{l:'Maintenance',i:'🛠',c:'#fbbf24',buy:0,m:'Panel maintenance e ache. Kichukkhon pore abar dekho.'},risk:{l:'Risk ache',i:'⚠️',c:'#fb7185',buy:2,m:'Ei panel e ekhon risk ache. Please 2nd ID (alada ID) diye use koro. Main ID te use korle ban hote pare.'},soldout:{l:'Stock nai',i:'📦',c:'#94a3b8',buy:0,m:'Ekhon stock nai. Pore abar ashbe.'},soon:{l:'Coming soon',i:'⏳',c:'#a78bfa',buy:0,m:'Ei panel khub shighroi ashche.'}};
+const stOf=a=>AS[a&&a.status]?a.status:'active',canBuy=a=>AS[stOf(a)].buy>0,stMsg=a=>((a.status_note||'').trim())||AS[stOf(a)].m;
+const apkListOf=a=>Array.isArray(a.apks)&&a.apks.length?a.apks.filter(x=>x&&x.url):(a.apk_url?[{name:'APK',url:a.apk_url}]:[]);
+const apkBtns=a=>{const L=apkListOf(a),and=(a.platform||'android')==='android';if(!L.length)return '';if(L.length===1)return `<a class="btn" target="_blank" rel="noopener" href="${esc(L[0].url)}">${and?'⬇️ APK Download':'⬇️ Download'}</a>`;return `<div class="stp" style="margin:16px 0 8px"><i>⬇</i>Download (${L.length} ta)</div>${L.map(x=>`<a class="btn dl" target="_blank" rel="noopener" href="${esc(x.url)}">⬇️ ${esc(x.name||'APK')}</a>`).join('')}`};
+const stBadge=a=>stOf(a)==='active'?'':`<span class="stb" style="--c:${AS[stOf(a)].c}">${AS[stOf(a)].i} ${AS[stOf(a)].l}</span>`;
+const FL=[['all','Sob'],['root','Root'],['nonroot','Non-Root'],['ios','🍎 iOS'],['pc','💻 PC']];
+const chipsHTML=()=>FL.map(([k,l])=>`<button class="chip ${FILT===k?'on':''}" onclick="setF('${k}')">${l}</button>`).join('');
+const gridHTML=(n)=>{const L=n?S.apps.slice(0,n):S.apps.filter(a=>match(a,FILT));return L.map(a=>`<div class="card${canBuy(a)?'':' blk'}" tabindex="0" onclick="openApp(${a.id})" onkeydown="if(event.key==='Enter')openApp(${a.id})">
+    ${a.icon_url?`<img loading="lazy" decoding="async" src="${esc(a.icon_url)}" alt="">`:'<img alt="">'}<h3>${esc(a.name)}</h3>${badges(a)}<small>${esc((a.description||'').slice(0,50))}</small><div class="pr"><span class="price">${esc(pt(a))}</span><span class="bn">${canBuy(a)?'Buy now':'Dekho'}</span></div>${stBadge(a)}</div>`).join('')||`<p class="empty">${S.apps.length?'Ei category te kono app nai.':'Ekhono kono app nai. Kichukkhon pore abar dekho.'}</p>`};
+function setF(k){FILT=k;$('chips').innerHTML=chipsHTML();$('grid').innerHTML=gridHTML();$('cnt').textContent=S.apps.filter(a=>match(a,k)).length+' ta'}
+function updOrder(){const a=CUR;if(!a)return;const sel=document.querySelector('input[name=pl]:checked');const p=sel?a.plans[+sel.value]:null;const t='Assalamu alaikum 👋\nAmi *'+a.name+'* ta nite chai.'+(p?'\n⏱ Plan: '+p.label+' ('+p.price+' ৳)':'');document.querySelectorAll('.ow').forEach(l=>l.href='https://wa.me/'+l.dataset.n+'?text='+encodeURIComponent(t))}
+const ADMIN_EMAILS=[]; // admin email gulo ekhane dao, jemon ['you@mail.com']. Faka thakle je-i login kore #admin dekhte pabe (RLS ta Supabase e thik rakho)
+const U=u=>{u=(u||'').trim();return u&&!/^https?:\/\//i.test(u)?'https://'+u:u};
+const SOC0={telegram:'',wa_group:'https://chat.whatsapp.com/JxVWx3zJil90Be9uld99bk',facebook:'https://www.facebook.com/share/1Jy8kttmzL/',tiktok:'https://tiktok.com/@banglaxo.panel.seller',youtube:'https://youtube.com/@banglaxopanelseller?feature=shared'};
+const soc=()=>({...SOC0,...(S.settings.social||{})});
+const HERO=s=>{const o=s.social||{};return{t:o.hero_title||'Sera premium APK,\nek tap e apnar.',p:o.hero_text||'Pochondo koro, Buy Now chapo, WhatsApp e sathe sathe confirm. Fast, trusted, shohoj.'}};
+function socBtns(){const c=soc(),L=[['telegram','Telegram','#29a9eb','✈️'],['wa_group','WhatsApp Community','#19c463','👥'],['facebook','Facebook Page','#4c7cff','📘'],['youtube','YouTube','#ff3b3b','▶️'],['tiktok','TikTok','#ff4f9a','🎵']].filter(([k])=>c[k]);
+  return L.length?`<h3 style="margin:24px 0 0">Amader community</h3><div class="soc">${L.map(([k,n,col,ic])=>`<a href="${esc(U(c[k]))}" target="_blank" rel="noopener" style="--c:${col}"><b>${ic}</b>${n}</a>`).join('')}</div>`:''}
+function banGo(){const i=document.querySelector('.ban img.on'),l=i&&i.dataset.l;if(l)window.open(l,'_blank','noopener')}
+const isAdmin=()=>location.hash==='#admin';
+
+async function load(){
+  const [a,b,c]=await Promise.all([
+    sb.from('settings').select('*').eq('id',1).single(),
+    sb.from('banners').select('*').order('sort').order('id'),
+    sb.from('apps').select('*').order('created_at',{ascending:false})]);
+  S.settings=a.data||{};S.banners=b.data||[];S.apps=c.data||[];
+  if(!document.getElementById('thed')&&typeof applyTheme==='function')applyTheme((S.settings.social||{}).theme||{},true);
+  const snap=JSON.stringify(S);const changed=snap!==lastSnap;lastSnap=snap;return changed;
+}
+
+/* ---------- PUBLIC ---------- */
+function pub(){setTimeout(refreshBal,60);setTimeout(chatBadge,400);
+  const s=S.settings,nm=esc(s.site_name||'APK Store');document.title=s.site_name||'APK Store';
+  if(s.app_icon_url){let l=document.querySelector('link[rel=icon]');if(!l){l=document.createElement('link');l.rel='icon';document.head.appendChild(l)}l.href=s.app_icon_url}
+  const nums=(s.whatsapp_numbers||[]).map(n=>String(n).replace(/\D/g,'')).filter(Boolean);
+  const un=esc(USER?.user_metadata?.name||(USER?.email||'').split('@')[0]);
+  const msg=encodeURIComponent('Assalamu alaikum 👋\nAmar ekta help dorkar.');
+  const tk=S.apps.length?[...S.apps,...S.apps].map(a=>`<span>${a.icon_url?`<img loading="lazy" decoding="async" src="${esc(a.icon_url)}" alt="">`:''}${esc(a.name)}</span>`).join(''):'';
+  $('app').innerHTML=`<header class="top">${PAGE==='panel'?'<button class="bk" onclick="navBack()" aria-label="Back">&larr;</button>':''}${s.logo_url?`<img class="logo" src="${esc(s.logo_url)}" alt="">`:''}<b>${nm}</b><button class="me" onclick="openProfile()" aria-label="Profile"><i>${(un[0]||'U').toUpperCase()}</i>${un}<span class="wbal" id="wbal">৳…</span></button></header>
+  ${PAGE==='panel'?`<div class="sec pgh" id="apps"><h2>Sob Panel<small id="cnt">${S.apps.filter(a=>match(a,FILT)).length} ta</small></h2></div>
+  <div class="chips" id="chips">${chipsHTML()}</div>
+  <main class="grid" id="grid">${gridHTML()}</main>`:`<section class="hero" id="home"><h1>${esc(HERO(s).t).replace(/\n/g,'<br>')}</h1><p>${esc(HERO(s).p)}</p><button class="buy herocta" onclick="nav('panel')">🛒 Panel dekho &rarr;</button></section>
+  ${S.banners.length?`<div class="ban" onclick="banGo()" style="cursor:pointer">${S.banners.map((b,i)=>`<img class="${i?'':'on'}" data-l="${esc(U(b.link_url))}" src="${esc(b.image_url)}" alt="">`).join('')}</div>`:''}
+  ${tk?`<div class="tick"><div>${tk}</div></div>`:''}
+  <div class="sec" id="apps"><h2>🔥 Popular<small>${Math.min(4,S.apps.length)} ta</small></h2></div>
+  <main class="grid" id="grid">${gridHTML(4)}</main>
+  ${S.apps.length>4?`<div style="padding:0 16px 8px;max-width:1000px;margin:auto"><button class="btn" onclick="nav('panel')">Sob Panel dekho (${S.apps.length} ta) &rarr;</button></div>`:''}
+  <div class="sec" id="contact" style="margin-top:10px"><div class="ct-box" style="margin:0"><h2>Help lagbe?</h2><p>Kono somossa hole WhatsApp e kotha bolo, amra sathe sathe help korbo.</p>
+  ${nums.map((n,i)=>`<a class="buy" target="_blank" rel="noopener" onclick="boom(this)" href="https://wa.me/${n}?text=${msg}">💬 WhatsApp Support ${nums.length>1?'('+(i+1)+')':''}</a>`).join('')||'<p>WhatsApp number ekhono set kora hoy nai.</p>'}${socBtns()}</div></div>`}
+  <div class="cr">Created by <b>Sani</b></div>
+  ${admHint()?'<button class="efab" onclick="openThemes()" aria-label="Theme">🎨</button>':''}<button class="cfab" onclick="openChat()" aria-label="Live Chat">💬<i id="cbadge"></i></button>
+  <nav class="dock"><button onclick="nav('home')" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button><button onclick="openKeys('orders')" aria-label="My Order"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>My Order</button><button class="fab" onclick="openWallet()" aria-label="Add Fund"><span class="fi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Add Fund</button><button onclick="openKeys('keys')" aria-label="My Keys"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>My Keys</button><button onclick="openProfile()" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account</button></nav>`;
+  if(SP0){const k=SP0;SP0=null;setTimeout(()=>openSheet(k),250)}
+  clearInterval(bt);const im=[...document.querySelectorAll('.ban img')];
+  if(im.length>1){let i=0;bt=setInterval(()=>{im[i].classList.remove('on');i=(i+1)%im.length;im[i].classList.add('on')},4000)}
+}
+const go=id=>{const e=$(id);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})};
+function boom(el){if(matchMedia('(prefers-reduced-motion:reduce)').matches||!el.animate)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,cs=['#0a0a0a','#444','#888','#0a0a0a','#bbb'];
+  for(let i=0;i<26;i++){const d=document.createElement('i');d.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:8px;height:8px;border-radius:${i%2?'50%':'2px'};background:${cs[i%5]};z-index:99;pointer-events:none`;document.body.appendChild(d);
+    const a=Math.random()*6.28,v=80+Math.random()*140;d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+60}px) rotate(${Math.random()*540}deg) scale(.4)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(.2,.7,.3,1)'}).onfinish=()=>d.remove()}}
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const c=e.target.closest&&e.target.closest('.card');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;c.style.setProperty('--mx',x*100+'%');c.style.setProperty('--my',y*100+'%');c.style.setProperty('--rx',(.5-y)*9+'deg');c.style.setProperty('--ry',(x-.5)*11+'deg')});
+addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.card');if(c){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
+
+/* ---------- USER LOGIN ---------- */
+let USER=null,AM='in';
+function authView(){
+  const s=S.settings,nm=esc(s.site_name||'APK Store'),up=AM==='up';
+  $('app').innerHTML=`<div class="auth"><div class="au-card"><div class="orb">${s.logo_url?`<img loading="lazy" decoding="async" src="${esc(s.logo_url)}" alt="">`:nm[0]}</div><h1>${nm}</h1><p>${up?'Notun account khulo, sera APK pao.':'Login koro, apnar pochondoer APK kinun.'}</p>
+  <div class="tabs"><button class="${up?'':'on'}" onclick="AM='in';authView()">Login</button><button class="${up?'on':''}" onclick="AM='up';authView()">Sign up</button></div>
+  <div class="box">${up?'<label>Apnar name</label><input id="nm" autocomplete="name">':''}<label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="${up?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')doAuth()">
+  <button class="buy" onclick="doAuth()">${up?'Account banao':'Login koro'}</button></div><div class="cr" style="padding:18px 0 0">Created by <b>Sani</b></div></div></div>`;
+}
+async function doAuth(){
+  const em=$('em').value.trim(),pw=$('pw').value;if(!em||!pw)return toast('Email ar password dao');
+  if(AM==='up'){const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{name:($('nm').value||'').trim()}}});
+    if(error)return toast(error.message);if(!data.session){toast('Email e confirm link pathano hoyeche, confirm kore login koro');AM='in';return authView()}}
+  else{const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return toast('Login hoy nai: '+error.message)}
+  route();
+}
+async function userLogout(){await sb.auth.signOut();USER=null;AM='in';authView()}
+
+const PAY=()=>{const o=S.settings.social||{};return{bkash:o.pay_bkash??'01775838578',nagad:o.pay_nagad??'01308383926',rocket:o.pay_rocket??''}};
+let BAL=0,WM='bkash';
+const MN={bkash:'bKash',nagad:'Nagad',rocket:'Rocket'};
+const MC={bkash:'#E2136E',nagad:'#F6841F',rocket:'#8C3494'},ML={bkash:'b',nagad:'N',rocket:'R'};
+const MLG={"nagad": "data:image/jpeg;base64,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", "bkash": "data:image/jpeg;base64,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"};
+const MI=(k,s=26)=>MLG[k]?`<img class="pmi" src="${MLG[k]}" alt="${MN[k]}" style="width:${s}px;height:${s}px;object-fit:cover">`:`<span class="pmi" style="width:${s}px;height:${s}px;background:${MC[k]||'#111'};font-size:${Math.round(s*.62)}px">${ML[k]||'?'}</span>`;
+async function refreshBal(){if(!USER)return;const {data}=await sb.from('wallets').select('balance').eq('user_id',USER.id).maybeSingle();BAL=Number(data?.balance||0);const e=$('wbal');if(e)e.textContent='৳'+BAL}
+
+/* ---- LIVE CHAT ---- */
+let CH={ch:null,tm:null,seen:{},file:null};
+const cSeenKey=()=>'chat_seen_'+(USER?.id||'');
+function cLast(){try{return +localStorage.getItem(cSeenKey())||0}catch(e){return 0}}
+function cSetLast(n){try{localStorage.setItem(cSeenKey(),String(n))}catch(e){}}
+async function chatBadge(){
+  if(!USER||$('ov'))return;
+  try{const {data}=await sb.from('support_msgs').select('id').eq('sender','admin').gt('id',cLast()).limit(20);
+  const b=$('cbadge');if(b){const n=(data||[]).length;b.textContent=n>9?'9+':n;b.style.display=n?'block':'none'}}catch(e){}
+}
+function cHTML(m){
+  const t=new Date(m.created_at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  const vid=m.file_url&&/\.(mp4|webm|mov|m4v)$/i.test(m.file_url);
+  const fl=m.file_url?(vid?`<video src="${esc(m.file_url)}" controls preload="metadata" playsinline></video>`:'')+`<a class="cfile" href="${esc(m.file_url)}" target="_blank" rel="noopener" download>📎 ${esc(m.file_name||'File')} <b>⬇</b></a>`:'';
+  return `<div class="cm ${m.sender==='admin'?'a':'u'}" data-id="${m.id}">${m.photo_url?`<img loading="lazy" src="${esc(m.photo_url)}" onclick="window.open(this.src)" alt="">`:''}${fl}${m.body?esc(m.body):''}<small>${m.sender==='admin'?'🛡 '+esc(m.admin_name||'Support')+' · ':''}${t}</small></div>`;
+}
+function cAdd(m){
+  const box=$('cmsgs');if(!box||CH.seen[m.id])return;CH.seen[m.id]=1;
+  const near=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+  box.insertAdjacentHTML('beforeend',cHTML(m));
+  if(near||m.sender==='user')box.scrollTop=box.scrollHeight;
+  if(m.id>cLast())cSetLast(m.id);
+}
+async function cPull(){
+  if(!$('cmsgs'))return;
+  const {data,error}=await sb.from('support_msgs').select('*').eq('user_id',USER.id).order('id',{ascending:true}).limit(200);
+  if(error){const b=$('cmsgs');if(b&&!b.dataset.err){b.dataset.err=1;b.insertAdjacentHTML('beforeend','<div class="cm a">⚠️ Chat load hoy nai: '+esc(error.message)+'</div>')}return}
+  (data||[]).forEach(cAdd);
+}
+function cStop(){if(CH.ch){try{sb.removeChannel(CH.ch)}catch(e){}CH.ch=null}clearInterval(CH.tm);CH.tm=null}
+async function openChat(){
+  if(!USER)return toast('Age login koro');
+  closeApp();CH.seen={};CH.file=null;
+  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o){cStop();closeApp()}};
+  o.innerHTML=`<div class="sheet"><div class="chat"><h2>💬 Live Chat</h2>
+  <div class="cmsgs" id="cmsgs"><div class="cm a">Assalamu alaikum 👋 Apnar somossha likhun, ba photo / video / APK pathan (50MB porjonto). Amra sathe sathe uttor debo. Chat 24 ghonta por muche jay.</div></div>
+  <div class="cprev" id="cprev"><img id="cpimg" alt=""><span id="cpn"></span><button class="btn gh" style="width:auto;padding:4px 10px;margin:0" onclick="cClrFile()">✕</button></div>
+  <div class="cbar"><button class="cp" onclick="$('cfile').click()" aria-label="File">📎</button><input type="file" id="cfile" hidden onchange="cPick(this)">
+  <textarea id="ctx" rows="1" maxlength="1000" placeholder="Message likhun..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();cSend()}"></textarea>
+  <button class="cs" id="csb" onclick="cSend()" aria-label="Send">➤</button></div>
+  <button class="btn gh" style="margin-top:10px" onclick="cStop();closeApp()">Bondho</button></div></div>`;
+  document.body.appendChild(o);
+  await cPull();
+  const b=$('cbadge');if(b)b.style.display='none';
+  try{CH.ch=sb.channel('chat-'+USER.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'support_msgs',filter:'user_id=eq.'+USER.id},p=>cAdd(p.new)).subscribe()}catch(e){}
+  CH.tm=setInterval(cPull,4000);
+}
+function cPick(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(f.size>50*1024*1024)return toast('File 50MB er beshi hobe na. Link pathao.');
+  CH.file=f;$('cprev').style.display='flex';
+  const im=/^image\//.test(f.type);$('cpimg').style.display=im?'block':'none';if(im)$('cpimg').src=URL.createObjectURL(f);
+  $('cpn').textContent=(im?'Photo':'📎 '+f.name)+' · '+(f.size/1048576).toFixed(1)+' MB';
+}
+function cClrFile(){CH.file=null;const p=$('cprev');if(p)p.style.display='none'}
+function cShrink(f){return new Promise(res=>{
+  const im=new Image();im.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=URL.createObjectURL(f)})}
+async function cSend(){
+  const ta=$('ctx'),btn=$('csb');if(!ta||btn.disabled)return;
+  const txt=ta.value.trim();if(!txt&&!CH.file)return;
+  btn.disabled=true;let url=null;
+  try{
+    let furl=null,fname=null;
+    if(CH.file){
+      const f=CH.file,im=/^image\//.test(f.type);
+      if(im){
+        const blob=await cShrink(f),path=USER.id+'/'+Date.now()+'.jpg';
+        const {error:ue}=await sb.storage.from('chat').upload(path,blob,{contentType:'image/jpeg'});
+        if(ue)throw new Error('Photo upload hoy nai: '+ue.message);
+        url=sb.storage.from('chat').getPublicUrl(path).data.publicUrl;
+      }else{
+        fname=f.name.replace(/[^\w.\- ]+/g,'_').slice(-80)||'file';
+        const path=USER.id+'/'+Date.now()+'-'+fname.replace(/ /g,'_');
+        const {error:ue}=await sb.storage.from('chat').upload(path,f,{contentType:f.type||'application/octet-stream'});
+        if(ue)throw new Error('File upload hoy nai: '+ue.message);
+        furl=sb.storage.from('chat').getPublicUrl(path).data.publicUrl;
+      }
+    }
+    const {error}=await sb.rpc('chat_send',{p_text:txt,p_photo:url,p_file:furl,p_fname:fname});
+    if(error)throw new Error(error.message);
+    ta.value='';cClrFile();await cPull();
+  }catch(e){toast(e.message||'Pathano jay ni')}
+  btn.disabled=false;
+}
+
+/* ---- THEME ENGINE ---- */
+let T={};
+const TFONTS=['Poppins','Montserrat','Sora','Space Grotesk','Hind Siliguri','Baloo Da 2','Orbitron','Rajdhani','Bebas Neue','Pacifico'];
+const TPRE=[['Nocturne','#8b5cf6','#ff3d81','#07070f'],['Ocean','#06b6d4','#3b82f6','#04101c'],['Sunset','#f97316','#ec4899','#14080a'],['Emerald','#10b981','#84cc16','#04120c'],['Gold','#f5c542','#ff8a00','#0b0905'],['Blood','#ef4444','#9f1239','#0c0405'],['Midnight','#6366f1','#22d3ee','#05060f']];
+const okc=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'';
+function thFont(f){if(!f||!TFONTS.includes(f))return;const id='gf-'+f.replace(/\W/g,'');if(document.getElementById(id))return;const l=document.createElement('link');l.id=id;l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+':wght@400;600;800&display=swap';document.head.appendChild(l)}
+function thParts(k){
+  let d=document.getElementById('thp');
+  const E={stars:'✦',snow:'❄',hearts:'❤',fire:'🔥',money:'💸',gold:'⭐'}[k];
+  if(!E||!document.body){if(d)d.remove();return}
+  if(d&&d.dataset.k===k)return;if(d)d.remove();
+  d=document.createElement('div');d.id='thp';d.dataset.k=k;
+  d.innerHTML=Array.from({length:14},(_,i)=>`<span style="left:${(i*7+Math.random()*6)%96}%;font-size:${10+Math.random()*14}px;animation-duration:${7+Math.random()*9}s;animation-delay:-${(Math.random()*12).toFixed(1)}s">${E}</span>`).join('');
+  document.body.appendChild(d);
+}
+const THEMES=[
+ {id:'',n:'Nocturne',d:'Ager neon dark',base:'#07070f',a1:'#8b5cf6',a2:'#ff3d81',ink:'#f4f1ff'},
+ {id:'origin',n:'OriginOS Black',d:'Kalo, soft glass, glow',base:'#05060b',orb:['#5b7cff40','#b07bff33','#3ad1ff22'],card:'glass',a1:'#7b8cff',a2:'#c084fc',r:30,rb:99,hero:'grad',anim:'spring',bd:'#ffffff1f',ink:'#f2f4ff',mut:'#9aa1c9',font:'Hind Siliguri'},
+ {id:'ios',n:'iOS Dark',d:'iPhone er moto, simple',base:'#000000',cbg:'#1c1c1e',a1:'#0a84ff',a2:'#5e5ce6',r:22,rb:14,btn:'solid',hero:'solid',anim:'rise',bd:'#ffffff14',mut:'#98989f',sheet:'#1c1c1e'},
+ {id:'violet',n:'Violet Dream',d:'Beguni swapno',base:'#0a0614',orb:['#8b5cf655','#f472b644','#6366f133'],card:'glass',a1:'#a78bfa',a2:'#f472b6',r:28,rb:99,hero:'grad',anim:'spring'},
+ {id:'aurora',n:'Aurora',d:'Sobuj-nil alo',base:'#02110e',orb:['#2de2b055','#4aa8ff44','#2de2b033'],card:'glass',a1:'#2de2b0',a2:'#4aa8ff',r:26,rb:99,hero:'grad',anim:'rise'},
+ {id:'cyber',n:'Neon Cyber',d:'Gaming neon',base:'#04010d',card:'neon',cbg:'#0a0518',a1:'#00f0ff',a2:'#ff2bd6',r:10,rb:6,btn:'outline',hero:'grad',anim:'slide',bd:'#00f0ff44',font:'Rajdhani',ink:'#eafcff',mut:'#7fb8c4'},
+ {id:'sunset',n:'Sunset Glass',d:'Komola-golapi',base:'#110609',orb:['#ff8a3d50','#ff3d8144','#ffb34733'],card:'glass',a1:'#ff8a3d',a2:'#ff3d81',r:28,rb:99,hero:'grad',anim:'spring'},
+ {id:'gold',n:'Royal Gold',d:'Kalo ar shona',base:'#080604',cbg:'#14100a',a1:'#f5c542',a2:'#ff9f1c',r:18,rb:12,btxt:'#1a1202',hero:'grad',anim:'zoom',bd:'#f5c54233',font:'Poppins',mut:'#b3a37a'},
+ {id:'crimson',n:'Crimson',d:'Lal gaming',base:'#090203',cbg:'#140608',a1:'#ef4444',a2:'#fb7185',r:14,rb:10,hero:'grad',anim:'slide',bd:'#ef444433',font:'Rajdhani',mut:'#c49a9a'},
+ {id:'ocean',n:'Ocean Deep',d:'Gabhir somudro',base:'#020b16',orb:['#38bdf855','#6366f144','#22d3ee33'],card:'glass',a1:'#38bdf8',a2:'#6366f1',r:26,rb:99,hero:'grad',anim:'rise'},
+ {id:'matrix',n:'Matrix',d:'Sobuj hacker',base:'#000a03',cbg:'#03140a',a1:'#22c55e',a2:'#a3e635',r:8,rb:6,btxt:'#031a0c',btn:'solid',hero:'grad',anim:'slide',bd:'#22c55e33',font:'Rajdhani',mut:'#7fb995',card:'neon'},
+ {id:'sakura',n:'Sakura',d:'Golapi noram',base:'#12070d',orb:['#ff8fc750','#c084fc44','#ff8fc733'],card:'glass',a1:'#ff8fc7',a2:'#c084fc',r:32,rb:99,btxt:'#2a0716',hero:'grad',anim:'spring',font:'Baloo Da 2'},
+ {id:'midnight',n:'Midnight',d:'Gaddho nil',base:'#060818',cbg:'#0e1330',a1:'#6366f1',a2:'#22d3ee',r:20,rb:14,hero:'grad',anim:'rise',bd:'#6366f133'},
+ {id:'amoled',n:'AMOLED Mono',d:'Kalo-shada minimal',base:'#000000',card:'line',a1:'#ffffff',a2:'#a3a3a3',r:16,rb:12,btn:'solid',solid:'#ffffff',btxt:'#000000',hero:'solid',anim:'rise',bd:'#ffffff26',mut:'#8a8a8a'},
+ {id:'candy',n:'Candy Pop',d:'Moja rongin',base:'#0d0716',cbg:'#1a1030',a1:'#ff7ad9',a2:'#7affd9',r:30,rb:99,btxt:'#1a0a22',hero:'grad',anim:'zoom',bd:'#ff7ad933',font:'Baloo Da 2'}
+];
+function uiCSS(id){
+  const th=THEMES.find(x=>x.id===id);if(!th||!id)return'';
+  const P=`html[data-ui="${id}"] `,R=th.r??24,RB=th.rb??16,bd=th.bd||'#ffffff22',ink=th.ink||'#f4f4ff';
+  const glass=th.card==='glass',neon=th.card==='neon',line=th.card==='line';
+  const cbg=th.cbg||(glass?'#ffffff12':line?'#ffffff05':'#12121c');
+  const sh=neon?'0 0 24px -10px var(--ac)':glass?'0 14px 34px -18px #000':'none';
+  const fam=th.font?`'${th.font}',Outfit,system-ui,sans-serif`:th.id==='ios'?"-apple-system,BlinkMacSystemFont,'SF Pro Text','Hind Siliguri',system-ui,sans-serif":'Outfit,system-ui,sans-serif';
+  const btxt=th.btxt||'#fff';
+  const bbg=th.btn==='solid'?(th.solid||'var(--ac)'):th.btn==='outline'?'transparent':'var(--g)';
+  const bbd=th.btn==='outline'?'2px solid var(--ac)':'0';
+  const bsh=th.btn==='outline'?'0 0 18px -6px var(--ac)':th.btn==='solid'?'none':'0 12px 26px -12px var(--ac)';
+  const bcol=th.btn==='outline'?'var(--ac)':btxt;
+  const orb=th.orb?`radial-gradient(45% 32% at 12% 6%,${th.orb[0]},transparent),radial-gradient(40% 30% at 92% 22%,${th.orb[1]},transparent),radial-gradient(45% 30% at 50% 100%,${th.orb[2]||th.orb[0]},transparent)`:'none';
+  const an=th.anim||'rise',B=th.base;
+  const r=[];
+  r.push(`html[data-ui="${id}"]{--bg:${B};--ink:${ink};--mut:${th.mut||'#9a9ab8'};--ac:${th.a1};--ac2:${th.a2};--pk:${th.a2};--mt:${th.a1};--ln:${bd};--card:${cbg};--g:linear-gradient(120deg,${th.a1},${th.a2});--spr:cubic-bezier(.32,.72,0,1)}`);
+  r.push(`${P}body{background:${B}!important;font-family:${fam}!important}`);
+  r.push(`${P}body::before{display:${th.orb?'block':'none'}!important;background:${orb}!important;animation:none!important}`);
+  r.push(`${P}body::after,${P}#fx,${P}#pt{display:none!important}`);
+  r.push(`${P}.top{background:${glass?'#ffffff14':B+'e8'}!important;backdrop-filter:blur(20px) saturate(160%)!important;-webkit-backdrop-filter:blur(20px) saturate(160%)!important;border-bottom:1px solid ${bd}!important;box-shadow:none!important}`);
+  const hg=th.hero==='grad'?`linear-gradient(100deg,#fff 0,${th.a1} 55%,${th.a2} 100%)`:'none';
+  r.push(`${P}.hero h1,${P}.au-card h1{background:${hg}!important;${th.hero==='grad'?'-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important':'-webkit-text-fill-color:'+ink+'!important;color:'+ink+'!important'};filter:none!important;text-shadow:none!important;font-weight:800!important;letter-spacing:-.03em!important;animation:uihero .8s cubic-bezier(.32,.72,0,1) both}`);
+  r.push(`${P}.card,${P}.box,${P}.ct-box,${P}.au-card,${P}.stc,${P}.inc{background:${cbg}!important;border:1px solid ${bd}!important;border-radius:${R}px!important;box-shadow:${sh}!important;color:${ink}}`);
+  r.push(`${P}.sheet{background:${th.sheet||B}!important;border:1px solid ${bd}!important;border-bottom:0!important;border-radius:${R+8}px ${R+8}px 0 0!important;box-shadow:0 -20px 60px #000b!important;animation:uisheet .45s cubic-bezier(.32,.72,0,1)}`);
+  r.push(`${P}.card img{border-radius:${Math.max(10,R-6)}px!important;box-shadow:${neon?'0 0 18px -6px var(--ac)':'none'}!important}`);
+  r.push(`${P}.price,${P}.card:hover .price{background:var(--g)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}`);
+  r.push(`${P}.btn,${P}.btn2,${P}.buy{background:${bbg}!important;color:${bcol}!important;border:${bbd}!important;border-radius:${RB}px!important;box-shadow:${bsh}!important;animation:none!important;font-weight:700!important;transition:transform .3s cubic-bezier(.32,.72,0,1)}`);
+  r.push(`${P}.bn,${P}.card:hover .bn{background:${bbg}!important;color:${bcol}!important;border:${bbd}!important;border-radius:${Math.min(RB,99)}px!important;box-shadow:none!important}`);
+  r.push(`${P}.btn:active,${P}.buy:active,${P}.btn2:active{transform:scale(.95)!important}`);
+  r.push(`${P}.btn.gh{background:#ffffff12!important;color:${ink}!important;border:1px solid ${bd}!important;box-shadow:none!important}`);
+  r.push(`${P}.btn.rd{background:linear-gradient(135deg,#ff6b6b,#e11d48)!important;color:#fff!important;border:0!important}${P}.btn.wa{background:linear-gradient(135deg,#25d366,#0e9f4f)!important;color:#fff!important;border:0!important}`);
+  r.push(`${P}.chips button,${P}.chip,${P}.tabs button,${P}.mode button{background:#ffffff0f!important;color:${ink}!important;border:1px solid ${bd}!important;border-radius:99px!important;box-shadow:none!important}`);
+  r.push(`${P}.chip.on,${P}.tabs button.on,${P}.mode button.on{background:var(--g)!important;color:${btxt}!important;border-color:transparent!important}`);
+  r.push(`${P}.dock{background:${glass?'#ffffff1c':B+'ee'}!important;backdrop-filter:blur(26px) saturate(170%)!important;-webkit-backdrop-filter:blur(26px) saturate(170%)!important;border:1px solid ${bd}!important;border-radius:${Math.min(R+6,34)}px!important;box-shadow:0 14px 40px -12px #000c!important;animation:none!important}`);
+  r.push(`${P}.dock .fab .fi{background:var(--g)!important;box-shadow:0 12px 26px -8px var(--ac),0 0 0 6px ${B}!important;animation:${an==='zoom'||an==='spring'?'uiglow 2.6s ease-in-out infinite':'none'}!important}`);
+  r.push(`${P}.dock button:active svg{transform:scale(.8)!important}`);
+  r.push(`${P}input,${P}textarea,${P}select{background:#ffffff0d!important;color:${ink}!important;border:1px solid ${bd}!important;border-radius:${Math.max(10,R-10)}px!important}`);
+  r.push(`${P}.ban,${P}.ban img{border-radius:${R}px!important}${P}.ban{border:1px solid ${bd}!important;box-shadow:${glass||neon?'0 24px 50px -24px var(--ac)':'none'}!important}`);
+  r.push(`${P}.tick{background:${cbg}!important;border:1px solid ${bd}!important;border-radius:99px!important}`);
+  r.push(`${P}.stbox{border-radius:${Math.max(12,R-8)}px!important;background:${cbg}!important}`);
+  r.push(`${P}.apkr{background:${cbg}!important;border:1px solid ${bd}!important;border-radius:${Math.max(12,R-8)}px!important}${P}.apadd{background:var(--g)!important}`);
+  r.push(`${P}.cm.a{background:#ffffff12!important;border:1px solid ${bd}!important}${P}.cm.u{background:var(--g)!important;color:${btxt}!important}`);
+  r.push(`${P}.musb{background:${B}f2!important;border:1px solid ${bd}!important;box-shadow:0 8px 24px -8px var(--ac)}${P}#mup{background:linear-gradient(160deg,${B}fa,${cbg==='#ffffff12'?'#0a0a14':cbg}fa)!important;border:1px solid ${bd}!important;border-radius:${R}px!important}`);
+  r.push(`${P}.card{animation:uiin-${an} .65s cubic-bezier(.32,.72,0,1) both}`);
+  for(let i=2;i<=8;i++)r.push(`${P}.card:nth-child(${i}){animation-delay:${(i-1)*.06}s}`);
+  r.push(`${P}.wbal,${P}.me i{background:var(--g)!important;color:${btxt}!important}`);
+  r.push(`${P}.cfab,${P}.efab{background:var(--g)!important;color:${btxt}!important;border:0!important}`);
+  return r.join('\n');
+}
+function thCSS(t){
+  const r=[],root=[],U='html:not(#_) ';
+  const pf=s=>s.split(',').map(x=>U+x.trim()).join(',');
+  const ui=t.ui?THEMES.find(x=>x.id===t.ui):null;
+  if(ui&&ui.id)r.push(uiCSS(ui.id));
+  let c1=okc(t.c1),c2=okc(t.c2);
+  if(c1||c2){c1=c1||(ui&&ui.id?ui.a1:'#8b5cf6');c2=c2||(ui&&ui.id?ui.a2:'#ff3d81');
+    root.push(`--g:linear-gradient(120deg,${c1},${c2})`,`--ac:${c1}`,`--ac2:${c2}`,`--pk:${c2}`);
+    if(!(ui&&ui.id))r.push(`${pf('.buy')}{background:linear-gradient(110deg,${c1},${c2},${c1})!important;background-size:250% 100%!important;box-shadow:0 18px 34px -14px ${c2}}`,
+      `${pf('.btn,.btn2')}{box-shadow:0 14px 28px -12px ${c2}!important}`,
+      `${pf('.dock .fab .fi')}{box-shadow:0 14px 30px -6px ${c2},0 0 0 6px var(--bg),0 0 0 7px #ffffff22!important}`,
+      `${pf('.price,.card:hover .price')}{background:linear-gradient(90deg,${c1},${c2})!important;-webkit-background-clip:text!important;background-clip:text!important}`);
+  }
+  if(okc(t.bg))root.push('--bg:'+t.bg);
+  if(okc(t.text))root.push('--ink:'+t.text);
+  if(okc(t.muted))root.push('--mut:'+t.muted);
+  if(okc(t.card)){root.push('--card:'+t.card);r.push(`${pf('.sheet,.au-card,.ct-box,.card')}{background:${t.card}!important}`)}
+  if(root.length)r.unshift('html:not(#_){'+root.join(';')+'}');
+  if(okc(t.bg))r.push(`html:not(#_) body{background:${t.bg}!important}`);
+  const dim=Math.min(90,Math.max(0,+t.dim||0))/100;
+  if(t.bgimg&&/^https?:\/\//.test(t.bgimg))r.push(`html:not(#_) body::before{display:block!important;background:linear-gradient(rgba(0,0,0,${dim}),rgba(0,0,0,${dim})),url("${String(t.bgimg).replace(/["\\()]/g,'')}") center/cover no-repeat!important;animation:none!important}`);
+  else if(t.orbs==='0')r.push('html:not(#_) body::before{display:none!important}');
+  if(t.grid==='0')r.push('html:not(#_) body::after{display:none!important}');
+  if(t.cols==='1')r.push('.grid{grid-template-columns:1fr!important}');else if(t.cols==='2')r.push('.grid{grid-template-columns:repeat(2,1fr)!important}');else if(t.cols==='3')r.push('.grid{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}');
+  const q=f=>`'${f}',Outfit,system-ui,sans-serif`;
+  if(TFONTS.includes(t.fb))r.push(`${pf('body,input,textarea,select,button')}{font-family:${q(t.fb)}!important}`);
+  if(TFONTS.includes(t.fh))r.push(`${pf('h1,h2,h3,.price,.sec h2,.top b')}{font-family:${q(t.fh)}!important}`);
+  const hs=Math.min(1.6,Math.max(.6,(+t.hs||100)/100));
+  if(hs!==1)r.push(`${pf('.hero h1')}{font-size:calc(clamp(36px,9vw,68px)*${hs})!important}`);
+  if(t.ha)r.push(`${pf('.hero')}{text-align:${t.ha==='c'?'center':t.ha==='r'?'right':'left'}}`);
+  const an=[];
+  if(t.a_shim==='1'){const a=c1||'#8b5cf6',b=c2||'#ff3d81';an.push('flow 4s linear infinite');
+    r.push(`${pf('.hero h1')}{background:linear-gradient(90deg,${a},${b},#fff,${a})!important;background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:transparent!important}`)}
+  if(t.a_float==='1')an.push('thf 3.4s ease-in-out infinite');
+  if(an.length)r.push(`${pf('.hero h1')}{animation:${an.join(',')}!important}`);
+  if(okc(t.hc))r.push(`${pf('.hero h1')}{background:none!important;-webkit-text-fill-color:${t.hc}!important;color:${t.hc}!important;filter:none!important}`);
+  if(t.hg==='1')r.push(`${pf('.hero h1')}{filter:drop-shadow(0 0 22px ${c1||(ui&&ui.id?ui.a1:'#8b5cf6')})!important}`);
+  const rad={p:'99px',r:'16px',s:'6px'}[t.br];
+  if(rad)r.push(`${pf('.buy,.btn,.btn2,.bn')}{border-radius:${rad}!important}`);
+  const cc=c1||(ui&&ui.id?ui.a1:'#8b5cf6');
+  if(t.bs==='o')r.push(`${pf('.buy,.btn:not(.gh):not(.wa):not(.rd)')}{background:transparent!important;border:2px solid ${cc}!important;box-shadow:none!important;animation:none!important;color:${cc}!important}`);
+  if(t.bs==='s')r.push(`${pf('.buy,.btn:not(.gh):not(.wa):not(.rd)')}{background:${cc}!important;animation:none!important}`);
+  const cr=+t.cr;if(t.cr!=null&&t.cr!==''&&cr>=0)r.push(`${pf('.card,.box,.ct-box,.au-card')}{border-radius:${Math.min(44,cr)}px!important}`);
+  return r.join('\n');
+}
+function applyTheme(t,cache){
+  T=t&&typeof t==='object'?{...t}:{};
+  let st=document.getElementById('thm');if(!st){st=document.createElement('style');st.id='thm';document.head.appendChild(st)}
+  st.textContent=thCSS(T);
+  const h=document.documentElement;
+  ['hover','enter','float','shim','fab','btn','tick','fx'].forEach(k=>{const v=T['a_'+k];if(v)h.dataset['a'+k]=v;else delete h.dataset['a'+k]});
+  const th=THEMES.find(x=>x.id&&x.id===T.ui);if(th){h.dataset.ui=th.id;thFont(th.font)}else delete h.dataset.ui;
+  const lite=T.perf==='lite'||(!T.perf&&navigator.deviceMemory&&navigator.deviceMemory<=3);
+  if(lite)h.dataset.perf='lite';else delete h.dataset.perf;
+  thFont(T.fh);thFont(T.fb);thParts(T.part);try{musBuild()}catch(e){}
+  if(cache){try{localStorage.setItem('thm',JSON.stringify(T))}catch(e){}}
+}
+
+/* ---- MUSIC ---- */
+let MU={a:null,i:0,armed:false};
+const musList=()=>Array.isArray(T.music)?T.music.filter(x=>x&&/^https?:\/\//.test(x.u||'')):[];
+const musPref=(k,d)=>{try{const v=localStorage.getItem('mu_'+k);return v==null?d:v}catch(e){return d}};
+const musSet=(k,v)=>{try{localStorage.setItem('mu_'+k,String(v))}catch(e){}};
+function musIcon(){const b=$('musb');if(b){const on=MU.a&&!MU.a.paused;b.innerHTML=on?'<span class="meq on"><i></i><i></i><i></i><i></i></span>':'🎵';b.classList.toggle('on',!!on)}}
+const musFmt=x=>{x=Math.max(0,Math.floor(x||0));return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+function musBuild(){
+  const L=musList();let b=$('musb');
+  if(!L.length||isAdmin()||!document.body){if(b)b.remove();const p=$('mup');if(p)p.remove();if(MU.a){MU.a.pause()}return}
+  if(!MU.a){MU.a=new Audio();MU.a.preload='none';MU.a.addEventListener('ended',()=>musNext(1,true));MU.a.addEventListener('pause',()=>{musIcon();musDraw()});MU.a.addEventListener('play',()=>{musIcon();musDraw()});MU.a.addEventListener('timeupdate',musTime);MU.a.addEventListener('loadedmetadata',musTime)}
+  MU.a.volume=Math.min(1,Math.max(0,+musPref('vol',.6)));
+  if(MU.i>=L.length)MU.i=+musPref('idx',0)<L.length?+musPref('idx',0):0;
+  if(!b){b=document.createElement('button');b.id='musb';b.className='musb';b.setAttribute('aria-label','Music');b.onclick=musPanel;document.body.appendChild(b)}
+  musIcon();
+  if(T.mauto==='1'&&musPref('on','1')==='1'&&!MU.armed&&MU.a.paused){MU.armed=true;addEventListener('pointerdown',()=>{if(MU.a&&MU.a.paused&&musPref('on','1')==='1')musPlay()},{once:true,capture:true})}
+}
+function musLoad(){const L=musList();if(!L.length)return false;const u=L[MU.i%L.length].u;if(MU.a.dataset.u!==u){MU.a.src=u;MU.a.dataset.u=u}return true}
+function musPlay(){if(!MU.a||!musLoad())return;musSet('on','1');MU.a.play().catch(()=>{});musIcon();musDraw()}
+function musPause(){if(MU.a)MU.a.pause();musSet('on','0');musIcon();musDraw()}
+function musToggle(){MU.a&&MU.a.paused?musPlay():musPause()}
+function musNext(d,auto){const L=musList();if(!L.length)return;MU.i=(MU.i+d+L.length)%L.length;musSet('idx',MU.i);musLoad();MU.a.play().catch(()=>{});musSet('on','1');musIcon();musDraw()}
+function musPick(i){MU.i=i;musSet('idx',i);musLoad();musSet('on','1');MU.a.play().catch(()=>{});musIcon();musDraw()}
+function musVol(v){const x=+v/100;musSet('vol',x);if(MU.a)MU.a.volume=x}
+function musPanel(){const p=$('mup');if(p){p.remove();return}const d=document.createElement('div');d.id='mup';document.body.appendChild(d);musDraw()}
+function musTime(){const a=MU.a,r=$('mpr');if(!a||!r)return;const d=a.duration||0;if(d&&!MU.seek)r.value=Math.round(a.currentTime/d*1000);const c=$('mtc'),e=$('mtd');if(c)c.textContent=musFmt(a.currentTime);if(e)e.textContent=d&&isFinite(d)?musFmt(d):'--:--'}
+function musSeek(v){const a=MU.a;if(a&&a.duration&&isFinite(a.duration))a.currentTime=a.duration*(+v)/1000}
+function musDraw(){
+  const p=$('mup');if(!p)return;const L=musList(),pl=MU.a&&!MU.a.paused,cur=L[MU.i]||{};
+  p.innerHTML=`<div class="mdisc ${pl?'sp':''}"><i></i></div>
+  <div class="mti">${esc(cur.n||'Gaan')}</div><span class="meq ${pl?'on':''}"><i></i><i></i><i></i><i></i><i></i></span>
+  <div class="mpg"><span id="mtc">0:00</span><input id="mpr" type="range" min="0" max="1000" value="0" oninput="musSeek(this.value)"><span id="mtd">--:--</span></div>
+  <div class="mc"><button onclick="musNext(-1)" aria-label="Prev">⏮</button><button class="pp" onclick="musToggle()" aria-label="Play">${pl?'⏸':'▶'}</button><button onclick="musNext(1)" aria-label="Next">⏭</button></div>
+  <div class="ml">${L.map((x,i)=>`<button class="mt ${i===MU.i&&pl?'on':''}" onclick="musPick(${i})">${i===MU.i&&pl?'<span class="meq on"><i></i><i></i><i></i></span>':'♪'} ${esc(x.n||'Gaan '+(i+1))}</button>`).join('')}</div>
+  <div class="mpg"><span>🔈</span><input type="range" min="0" max="100" value="${Math.round((+musPref('vol',.6))*100)}" oninput="musVol(this.value)"><span>🔊</span></div>
+  <button class="mt" style="justify-content:center;margin-top:8px" onclick="musPause();$('mup').remove()">⏹ Bondho koro</button>`;
+  musTime();
+}
+try{applyTheme(JSON.parse(localStorage.getItem('thm')||'{}'))}catch(e){}
+addEventListener('pointerdown',e=>{if(T.vib==='1'&&e.pointerType==='touch'&&e.target.closest&&e.target.closest('button,.card,a')&&navigator.vibrate)navigator.vibrate(8)},{passive:true});
+const admHint=()=>{try{return localStorage.getItem('adm_hint')==='1'}catch(e){return false}};
+function thSet(k,v){if(v===''||v==null)delete T[k];else T[k]=v;applyTheme(T)}
+function thClr(k,btn,d){thSet(k,'');const i=btn.previousElementSibling;if(i)i.value=d}
+function thPre(i){const p=TPRE[i];T.c1=p[1];T.c2=p[2];T.bg=p[3];applyTheme(T);openTheme()}
+const thC=(k,l,d)=>`<label>${l}</label><div class="thr"><input type="color" value="${okc(T[k])||d}" oninput="thSet('${k}',this.value)"><button class="btn gh" onclick="thClr('${k}',this,'${d}')">Default</button></div>`;
+const thS=(k,l,o)=>`<label>${l}</label><select onchange="thSet('${k}',this.value)">${o.map(([v,n])=>`<option value="${v}" ${(T[k]||'')===v?'selected':''}>${n}</option>`).join('')}</select>`;
+const thR=(k,l,mn,mx,d)=>`<label>${l}: <b id="v_${k}">${T[k]||d}</b></label><input type="range" min="${mn}" max="${mx}" value="${T[k]||d}" oninput="thSet('${k}',this.value);$('v_${k}').textContent=this.value">`;
+const thF=[['','Default']].concat(TFONTS.map(f=>[f,f]));
+const thOnOff=(k,l,onv)=>thS(k,l,[['','Off / Default'],[onv,'On']]);
+
+const thCards=()=>THEMES.map(th=>`<button class="thc ${(T.ui||'')===th.id?'on':''}" data-id="${th.id}" onclick="thPick('${th.id}')" style="background:${th.base}"><span class="thd" style="background:linear-gradient(120deg,${th.a1},${th.a2})"></span><b style="color:${th.ink||'#f4f4ff'}">${th.n}</b><small style="color:${th.mut||'#9a9ab8'}">${th.d}</small><span class="tk">✅</span></button>`).join('');
+function thPick(id){
+  const go=()=>{if(id)T.ui=id;else delete T.ui;['c1','c2','bg','card','text','muted','hc','bs','br','cr'].forEach(k=>delete T[k]);applyTheme(T);document.querySelectorAll('.thc').forEach(c=>c.classList.toggle('on',c.dataset.id===(id||'')))};
+  if(document.startViewTransition&&document.documentElement.dataset.perf!=='lite'){try{document.startViewTransition(go);return}catch(e){}}
+  go();
+}
+function thSecInner(){
+  return `<h3 style="margin:0 0 4px">🎭 Theme</h3><small style="color:var(--mut)">Ekta chap dile poora website (rong, font, button, animation, music player shoho) phone er theme er moto bodlabe. Pochondo hole 💾 Save.</small>
+  <div class="thg" id="thg">${thCards()}</div>
+  <h3 style="margin:18px 0 4px">🎵 Music</h3>
+  ${thS('mauto','Site e dhukle prothom tap e auto chalu',[['','Na'],['1','Hya']])}
+  <div id="musrows">${musRows()}</div>
+  <button class="btn gh" onclick="musAdd()">➕ Gaan add (link)</button>
+  <label class="drop">📤 MP3 upload (phone theke, 50MB porjonto)<input type="file" accept="audio/*" hidden onchange="musUp(this)"></label>
+  <small style="color:var(--mut)">User ra niche-dane 🎵 button theke chalu/bondho, gaan change, volume korte parbe.</small>
+  <button class="btn" style="margin-top:14px" onclick="thSave()">💾 Theme ar Music Save</button>
+  <button class="btn gh" onclick="openTheme()">🛠 Rong / Font / Animation customize</button>
+  <button class="btn rd" onclick="thReset()">♻️ Sob Reset (ager moto)</button>`;
+}
+const thSecHTML=()=>`<div class="box" id="thsec">${thSecInner()}</div>`;
+function thRefresh(){const e=$('thsec');if(e)e.innerHTML=thSecInner();else{const r=$('musrows');if(r)r.innerHTML=musRows();else openTheme()}}
+function openThemes(){
+  if(!admHint()&&!isAdmin())return toast('Shudhu admin');
+  const keep=$('thed')?$('thed').scrollTop:0;closeApp();
+  const o=document.createElement('div');o.className='ov';o.id='ov';o.style.cssText='background:transparent;pointer-events:none;animation:none';
+  o.innerHTML=`<div class="sheet" id="thed"><div class="thh"><button class="btn" onclick="thSave()">💾 Save</button><button class="btn gh" onclick="thClose()">✕ Cancel</button></div>
+  <h3 style="margin:6px 0 0">🎭 Theme</h3><small style="color:var(--mut)">Chap dile upore poora website sathe sathe bodlabe.</small>
+  <div class="thg" id="thg">${thCards()}</div>
+  <button class="btn gh" onclick="openTheme()">🛠 Rong / Font / Animation customize</button>
+  <small style="color:var(--mut);display:block;margin-top:8px">🎵 Music ar baki sob: Admin → Settings e ache.</small></div>`;
+  document.body.appendChild(o);const e=$('thed');if(e)e.scrollTop=keep;
+}
+function openTheme(){
+  if(!admHint()&&!isAdmin())return toast('Shudhu admin');
+  const keep=$('thed')&&[...document.querySelectorAll('#thed details')].map(d=>d.open);
+  closeApp();
+  const soc=(S.settings&&S.settings.social)||{},hh=HERO(S.settings||{});
+  const o=document.createElement('div');o.className='ov';o.id='ov';o.style.cssText='background:transparent;pointer-events:none;animation:none';
+  o.innerHTML=`<div class="sheet" id="thed"><div class="thh"><button class="btn" onclick="thSave()">💾 Save</button><button class="btn gh" onclick="thClose()">✕ Cancel</button></div>
+  <small style="color:var(--mut)">Ekhane bodlalei upore website e sathe sathe dekha jabe. Save na dile ager moto thakbe.</small>
+  <details open><summary>⚙️ Theme ar Speed</summary>
+   <button class="btn" style="margin:6px 0" onclick="openThemes()">🎭 Theme gallery (OriginOS, iOS, +13)</button>
+   ${thS('perf','Speed mode (lag hole Lite)',[['','Auto (dhimi phone e Lite)'],['full','Full (shob effect)'],['lite','Lite (shob phone e fast)']])}
+   ${thS('cols','App card e koyta column',[['','Default'],['1','1 ta (boro)'],['2','2 ta'],['3','3 ta (chhoto)']])}
+   ${thS('vib','Touch e halka vibration',[['','Off'],['1','On']])}
+   ${thS('a_fx','Background tara/uro effect (sky)',[['','On'],['0','Off']])}</details>
+  <details><summary>🎨 Rong (Colors)</summary>
+   <label>Ready theme</label><div class="thp">${TPRE.map((p,i)=>`<button style="background:linear-gradient(120deg,${p[1]},${p[2]})" onclick="thPre(${i})">${p[0]}</button>`).join('')}</div>
+   ${thC('c1','Main rong 1 (button, highlight)','#8b5cf6')}${thC('c2','Main rong 2','#ff3d81')}${thC('bg','Background rong','#07070f')}${thC('card','Card / box rong','#0f0f20')}${thC('text','Lekha er rong','#f4f1ff')}${thC('muted','Halka lekha er rong','#a29fc6')}</details>
+  <details><summary>🖼 Background photo</summary>
+   <label>Photo link</label><input id="thbg" placeholder="https://..." value="${esc(T.bgimg||'')}" oninput="thSet('bgimg',this.value.trim())">
+   <label class="drop">📤 Phone theke photo select koro<input type="file" accept="image/*" hidden onchange="thUp(this)"></label>
+   ${thR('dim','Photo er upor kalo porda (lekha porar jonno)',0,90,35)}
+   <button class="btn gh" onclick="thSet('bgimg','');$('thbg').value=''">Photo shoriye dao</button>
+   ${thS('orbs','Rongin alo (glow) background',[['','On'],['0','Off']])}${thS('grid','Jali (grid) design',[['','On'],['0','Off']])}</details>
+  <details><summary>🔤 Font ar lekha</summary>
+   ${thS('fh','Boro heading font',thF)}${thS('fb','Baki lekha font',thF)}
+   ${thR('hs','Home er boro heading size (%)',60,160,100)}
+   ${thS('ha','Heading position',[['','Default'],['l','Bame'],['c','Majhkhane'],['r','Dane']])}
+   ${thC('hc','Heading er ek rong (gradient er jaygay)','#ffffff')}
+   ${thOnOff('hg','Heading e glow','1')}
+   <label>Home er boro heading</label><textarea id="tht" rows="2">${esc(hh.t)}</textarea><label>Heading er niche lekha</label><textarea id="thp2" rows="3">${esc(hh.p)}</textarea></details>
+  <details><summary>🔘 Button ar Card</summary>
+   ${thS('bs','Button style',[['','Gradient (default)'],['s','Ek rong (solid)'],['o','Shudhu border (outline)']])}
+   ${thS('br','Button er kona',[['','Default'],['p','Gol (pill)'],['r','Namano'],['s','Dhar kata (sharp)']])}
+   ${thR('cr','Card er kona gol (px)',0,44,22)}</details>
+  <details><summary>🎬 Animation ar Effect</summary>
+   ${thS('a_hover','Card e hover/touch effect',[['','Default'],['lift','Upore uthbe'],['glow','Glow korbe']])}
+   ${thOnOff('a_enter','Card gulo niche theke ashbe (entrance)','1')}
+   ${thOnOff('a_shim','Heading e rong cholbe (shimmer)','1')}
+   ${thOnOff('a_float','Heading upor-niche dulbe','1')}
+   ${thS('a_fab','Add Fund button er pulse',[['','On'],['0','Off']])}
+   ${thS('a_btn','Buy button er alo cholachol',[['','On'],['0','Off']])}
+   ${thS('a_tick','App naam er ticker (chola strip)',[['','On'],['0','Off']])}
+   ${thS('part','Bhasha effect (por por porbe)',[['','Nai'],['stars','✦ Tara'],['snow','❄ Borof'],['hearts','❤ Heart'],['fire','🔥 Agun'],['money','💸 Taka'],['gold','⭐ Star']])}
+   <small style="color:var(--mut)">Phone slow hole animation/effect kom koro.</small></details>
+  <button class="btn rd" style="margin-top:12px" onclick="thReset()">♻️ Sob Reset (ager moto)</button></div>`;
+  document.body.appendChild(o);
+  if(keep)document.querySelectorAll('#thed details').forEach((d,i)=>{d.open=!!keep[i]});
+}
+const musRows=()=>(Array.isArray(T.music)?T.music:[]).map((x,i)=>`<div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px"><input value="${esc(x.n||'')}" placeholder="Gaan er naam" oninput="T.music[${i}].n=this.value"><button class="btn rd" style="width:auto;margin:0;padding:8px 12px" onclick="musDel(${i})">✕</button><input style="grid-column:1/3" value="${esc(x.u||'')}" placeholder="https://...mp3" oninput="T.music[${i}].u=this.value.trim();applyTheme(T)"></div>`).join('');
+function musAdd(){T.music=[...(Array.isArray(T.music)?T.music:[]),{n:'Gaan '+((T.music||[]).length+1),u:''}];thRefresh()}
+function musDel(i){T.music.splice(i,1);if(!T.music.length)delete T.music;applyTheme(T);thRefresh()}
+async function musUp(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  if(f.size>50*1024*1024)return toast('File 50MB er beshi');toast('Upload hocche...');
+  const p='mus-'+Date.now()+'-'+f.name.replace(/[^\w.-]+/g,'_').slice(-60);
+  const {error}=await sb.storage.from('media').upload(p,f,{contentType:f.type||'audio/mpeg'});
+  if(error)return toast('Upload hoy nai: '+error.message);
+  T.music=[...(Array.isArray(T.music)?T.music:[]),{n:f.name.replace(/\.[^.]+$/,''),u:sb.storage.from('media').getPublicUrl(p).data.publicUrl}];
+  applyTheme(T);thRefresh();toast('Gaan add hoyeche ✓');
+}
+async function thUp(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;toast('Upload hocche...');
+  const blob=await cShrink(f),p='bg-'+Date.now()+'.jpg';
+  const {error}=await sb.storage.from('media').upload(p,blob,{contentType:'image/jpeg'});
+  if(error)return toast('Upload hoy nai: '+error.message);
+  const u=sb.storage.from('media').getPublicUrl(p).data.publicUrl;
+  if($('thbg'))$('thbg').value=u;thSet('bgimg',u);toast('Background set ✓');
+}
+function thClose(){applyTheme((S.settings.social||{}).theme||{});closeApp()}
+async function thSave(){
+  const soc={...((S.settings&&S.settings.social)||{})};
+  if($('tht'))soc.hero_title=$('tht').value.trim();if($('thp2'))soc.hero_text=$('thp2').value.trim();
+  if(Object.keys(T).length)soc.theme={...T};else delete soc.theme;
+  const {error}=await sb.from('settings').update({social:soc,updated_at:new Date().toISOString()}).eq('id',1);
+  if(error)return toast('Save hoy nai: '+error.message);
+  closeApp();await load();applyTheme((S.settings.social||{}).theme||{},true);toast('Design save hoyeche ✓');isAdmin()?dash():pub();
+}
+async function thReset(){
+  if(!confirm('Sob design ager moto (default) hoye jabe. Nishchit?'))return;
+  const soc={...((S.settings&&S.settings.social)||{})};delete soc.theme;
+  const {error}=await sb.from('settings').update({social:soc,updated_at:new Date().toISOString()}).eq('id',1);
+  if(error)return toast('Reset hoy nai: '+error.message);
+  closeApp();await load();applyTheme({},true);try{localStorage.removeItem('thm')}catch(e){}toast('Reset hoyeche ✓');isAdmin()?dash():pub();
+}
+async function openProfile(){
+  closeApp();await refreshBal();
+  const nm=USER?.user_metadata?.name||(USER?.email||'').split('@')[0]||'User';
+  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeApp()};
+  o.innerHTML=`<div class="sheet">
+  <div class="pf-head"><div class="pf-av">${esc((nm[0]||'U').toUpperCase())}</div><div style="min-width:0"><h2 style="margin:0;word-break:break-word">${esc(nm)}</h2><small style="color:var(--mut);word-break:break-all">${esc(USER?.email||'')}</small></div></div>
+  <div class="pf-bal"><span>👛 Wallet balance</span><b>${BAL} ৳</b></div>
+  <div class="pf-grid"><button class="btn gh" onclick="openWallet()">➕ Add Funds</button><button class="btn gh" onclick="openKeys()">🔑 My Key</button></div>
+  <h3 style="margin:18px 0 0">⚙️ Settings</h3>
+  <div class="box" style="margin:10px 0"><b>✏️ Name change</b><label>Notun name</label><input id="pn1" maxlength="40" value="${esc(nm)}" autocomplete="name">
+  <button class="btn" onclick="saveName()">Name save koro</button></div>
+  <div class="box" style="margin:10px 0"><b>🔒 Password change</b><label>Ager password</label><input id="pw0" type="password" autocomplete="current-password" placeholder="Ager password">
+  <label>Notun password (kom pokkhe 6 okkhor)</label><input id="pw1" type="password" autocomplete="new-password" placeholder="Notun password"><label>Notun password abar</label><input id="pw2" type="password" autocomplete="new-password" placeholder="Abar likho">
+  <button class="btn" id="pwb" onclick="changePw()">Password change koro</button><div id="pwr" style="margin-top:10px;font-weight:600"></div></div>
+  <button class="btn gh" onclick="closeApp()">Bondho</button><button class="btn rd" onclick="closeApp();userLogout()">Logout</button></div>`;
+  document.body.appendChild(o);
+}
+async function saveName(){
+  const n=$('pn1').value.trim();if(n.length<2)return toast('Name kom pokkhe 2 okkhor hobe');
+  const {data,error}=await sb.auth.updateUser({data:{name:n}});
+  if(error)return toast('Hoy nai: '+error.message);
+  USER=data.user;try{await sb.rpc('set_my_name',{p_name:n})}catch(e){}
+  toast('Name change hoyeche ✓');closeApp();pub();
+}
+async function changePw(){
+  const a=$('pw0').value,b=$('pw1').value,c=$('pw2').value,r=$('pwr'),btn=$('pwb');
+  r.style.color='#b91c1c';
+  if(!a)return r.textContent='Ager password likho';
+  if(b.length<6)return r.textContent='Notun password kom pokkhe 6 okkhor hobe';
+  if(b!==c)return r.textContent='Duita notun password mile ni';
+  if(a===b)return r.textContent='Notun password ager tar moto hoy na';
+  btn.disabled=true;r.style.color='var(--ink)';r.textContent='⏳ Check hocche...';
+  const {error:e1}=await sb.auth.signInWithPassword({email:USER.email,password:a});
+  if(e1){btn.disabled=false;r.style.color='#b91c1c';r.textContent='❌ Ager password thik na';return}
+  const {error:e2}=await sb.auth.updateUser({password:b});
+  btn.disabled=false;
+  if(e2){r.style.color='#b91c1c';r.textContent='Hoy nai: '+e2.message;return}
+  ['pw0','pw1','pw2'].forEach(i=>$(i).value='');r.style.color='#15803d';r.textContent='✅ Password change hoyeche';toast('Password change hoyeche ✓');
+}
+async function openWallet(m){
+  closeApp();const P=PAY(),ks=Object.keys(P).filter(k=>P[k]);WM=m||WM;if(!ks.includes(WM))WM=ks[0]||'';
+  const [{data:tx},{data:ors}]=await Promise.all([sb.from('wallet_tx').select('*').order('created_at',{ascending:false}).limit(8),sb.from('orders').select('*').order('created_at',{ascending:false}).limit(8),refreshBal()]);
+  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeApp()};
+  o.innerHTML=`<div class="sheet"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div style="min-width:0"><h2 style="margin:0">${esc(USER?.user_metadata?.name||(USER?.email||'').split('@')[0])}</h2><span style="color:var(--mut);font-size:13px;word-break:break-all">${esc(USER?.email||'')}</span></div><div style="text-align:right"><small style="color:var(--mut)">Wallet balance</small><div class="price" style="font-size:28px">৳${BAL}</div></div></div>
+  <h3>➕ Add Money</h3>
+  ${ks.length?`<div class="chips" style="padding:0">${ks.map(k=>`<button class="chip ${k===WM?'on':''}" onclick="openWallet('${k}')">${MI(k,22)}${MN[k]}</button>`).join('')}</div>
+  <div class="box" style="margin:10px 0;border-top:6px solid ${MC[WM]}"><p style="margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${MI(WM,30)}<span>${MN[WM]} e <b>Send Money</b> koro ei number e:</span></p><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><b style="font-size:21px">${esc(P[WM])}</b><button class="btn gh" style="width:auto;padding:6px 14px;margin:0" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(P[WM])}');toast('Copy hoyeche ✓')">Copy</button></div>
+  <label>Je number theke taka pathaiso</label><input id="wn" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX"><label>TrxID</label><input id="wt" autocapitalize="characters" autocomplete="off" placeholder="jemon 8N7A6D5E4C">
+  <button class="buy" onclick="claim()">✅ Verify koro</button><div id="wr" style="margin-top:10px;font-weight:600"></div></div>`:'<p style="color:var(--mut)">Payment number ekhono set kora hoy nai.</p>'}
+  <h3>🧾 My Orders</h3>${ors&&ors.length?ors.map(r=>`<div style="padding:8px 0;border-bottom:1px solid #0000001f"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${r.id} ${esc(r.app_name)}</b><span>${({pending:'⏳ Processing',processing:'⏳ Processing',delivered:'✅ Delivered',refunded:'↩ Refunded'})[r.status]||esc(r.status)}</span></div>${r.status==='delivered'?`<div class="keycard" style="margin:6px 0;font-size:15px;padding:10px">${esc(r.key_text)}</div><button class="btn gh" style="padding:6px 12px" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);toast('Copy hoyeche ✓')">📋 Copy</button>`:`<button class="btn gh" style="padding:6px 12px" onclick="showOrder(${r.id})">Dekho</button>`}</div>`).join(''):'<p style="color:var(--mut)">Ekhono kono order nai.</p>'}
+  <h3>History</h3>${tx&&tx.length?tx.map(t=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #0000001f;font-size:14px"><span>${esc(t.note||t.kind)}<br><small style="color:var(--mut)">${new Date(t.created_at).toLocaleString('en-GB')}</small></span><b style="color:${t.amount>0?'#15803d':'#b91c1c'};white-space:nowrap">${t.amount>0?'+':''}${t.amount} ৳</b></div>`).join(''):'<p style="color:var(--mut)">Ekhono kono lenden nai.</p>'}
+  <button class="btn gh" onclick="closeApp()">Bondho</button><button class="btn gh" onclick="closeApp();userLogout()">Logout</button></div>`;
+  document.body.appendChild(o);
+}
+async function claim(){
+  const t=$('wt').value.trim(),n=$('wn').value.trim();if(!n||!t)return toast('Number ar TrxID dutoi dao');
+  const b=document.querySelector('#ov .buy');b.disabled=true;const {data,error}=await sb.rpc('claim_topup',{p_trx:t,p_num:n});b.disabled=false;
+  const st=data?.status,M={ok:`✅ Payment success! ৳${data?.amount} wallet e add hoyeche`,not_found:'❌ TrxID khuje paoa jachhe na. Taka pathanor 1-2 minit por abar try koro, ar TrxID thik ache kina dekho',used:'⚠️ Ei TrxID ageii use hoye gese',number_mismatch:'❌ Ei TrxID ei number er na. Je number theke taka pathaiso oita dao',bad_number:'Number ta thik dao (01XXXXXXXXX)',login:'Abar login koro'};
+  const r=$('wr');r.textContent=error?error.message:(M[st]||'Somossa hoyeche, abar try koro');r.style.color=st==='ok'?'#15803d':'#b91c1c';
+  if(st==='ok'){await refreshBal();setTimeout(()=>{if($('wr'))openWallet(WM)},2200)}
+}
+let PI=0,QTY=1,PM='wallet',BM='bkash',RK=false,BN='',BT='';
+const unit=()=>{const a=CUR,p=(a.plans||[])[PI];return p?+p.price:Number(a.price)||0};
+const total=()=>unit()*QTY;
+function openBuy(){
+  const a=CUR;if(!a)return;if(!canBuy(a))return toast('Ekhon kena jabe na');
+  PI=(a.plans||[]).length?0:-1;QTY=1;PM='wallet';RK=false;BN='';BT='';closeApp();
+  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeApp()};
+  o.innerHTML='<div class="sheet" id="bsh"></div>';document.body.appendChild(o);drawBuy();refreshBal().then(drawBuy);
+}
+const setQty=d=>{QTY=Math.min(10,Math.max(1,QTY+d));drawBuy()},setPM=m=>{PM=m;drawBuy()},setBM=k=>{BM=k;drawBuy()};
+function drawBuy(){
+  const a=CUR,sh=$('bsh');if(!sh)return;
+  if($('bn'))BN=$('bn').value;if($('bt'))BT=$('bt').value;
+  const P=PAY(),ks=Object.keys(P).filter(k=>P[k]);if(!ks.includes(BM))BM=ks[0]||'';
+  const st=stOf(a),S0=AS[st],t=total(),low=BAL<t,plans=a.plans||[],nums=(S.settings.whatsapp_numbers||[]).map(n=>String(n).replace(/\D/g,'')).filter(Boolean);
+  sh.innerHTML=`<div style="display:flex;gap:12px;align-items:center">${a.icon_url?`<img loading="lazy" decoding="async" src="${esc(a.icon_url)}" class="bimg" alt="">`:''}<div style="min-width:0"><h2 style="margin:0">${esc(a.name)}</h2>${badges(a)}</div></div>
+  ${st==='risk'?`<div class="stbox" style="--c:${S0.c}"><b>${S0.i} ${S0.l}</b><p>${esc(stMsg(a))}</p><label class="ck"><input type="checkbox" ${RK?'checked':''} onchange="RK=this.checked"> Ami bujhechi, 2nd ID diye use korbo</label></div>`:''}
+  ${plans.length?`<div class="stp"><i>1</i>Plan select koro</div><div class="plans">${plans.map((p,i)=>`<button class="plan ${i===PI?'on':''}" onclick="PI=${i};drawBuy()"><b>${esc(p.label)}</b><span>${esc(p.price)} ৳</span></button>`).join('')}</div>`:''}
+  <div class="stp"><i>${plans.length?2:1}</i>Quantity</div>
+  <div class="qrow"><div class="qty"><button onclick="setQty(-1)" ${QTY<=1?'disabled':''} aria-label="Kom">−</button><b>${QTY}</b><button onclick="setQty(1)" ${QTY>=10?'disabled':''} aria-label="Beshi">+</button></div><div class="qt"><small>${unit()} ৳ × ${QTY}</small><b>${t} ৳</b></div></div>
+  <div class="stp"><i>${plans.length?3:2}</i>Payment method</div>
+  <div class="pms"><button class="pm ${PM==='wallet'?'on':''}" onclick="setPM('wallet')"><div class="pmg"><span class="wi">👛</span></div><span class="pml">Wallet Pay (৳${BAL})</span></button>
+  <button class="pm ${PM==='instant'?'on':''}" onclick="setPM('instant')"><div class="pmg">${ks.map(k=>MI(k,34)).join('')||'⚡'}</div><span class="pml">Instant Pay</span></button></div>
+  ${PM==='wallet'?`<p class="info">ⓘ Apnar wallet balance <b>৳${BAL}</b>. Eta kinte lagbe <b>৳${t}</b>.</p>${low?`<p class="warn">Aro ${t-BAL} ৳ lagbe. Age Add Funds koro.</p><button class="btn gh" onclick="openWallet()">➕ Add Funds</button>`:''}<button class="buy" onclick="walletPay()">🛒 BUY NOW · ${t} ৳</button>`
+  :ks.length?`<div class="chips" style="padding:0;margin:12px 0 0">${ks.map(k=>`<button class="chip ${k===BM?'on':''}" onclick="setBM('${k}')">${MI(k,22)}${MN[k]}</button>`).join('')}</div>
+  <div class="box" style="margin:10px 0;border-top:4px solid ${MC[BM]}"><p style="margin:0 0 8px">${MN[BM]} e <b>Send Money</b> koro <b>${t} ৳</b> ei number e:</p><div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><b style="font-size:21px">${esc(P[BM])}</b><button class="btn gh" style="width:auto;padding:6px 14px;margin:0" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(P[BM])}');toast('Copy hoyeche ✓')">Copy</button></div>
+  <label>Je number theke taka pathaiso</label><input id="bn" type="tel" inputmode="numeric" placeholder="01XXXXXXXXX" value="${esc(BN)}"><label>TrxID</label><input id="bt" autocapitalize="characters" autocomplete="off" placeholder="jemon 8N7A6D5E4C" value="${esc(BT)}">
+  <button class="buy" id="bgo" onclick="buyDirect()">✅ Verify kore key nao</button><div id="br" style="margin-top:10px;font-weight:600"></div></div>`:'<p class="info">Payment number ekhono set kora hoy nai.</p>'}
+  ${nums[0]?`<a class="btn gh" target="_blank" rel="noopener" href="https://wa.me/${nums[0]}?text=${encodeURIComponent('Amar ekta help dorkar.')}">💬 Help lagle WhatsApp</a>`:''}
+  <button class="btn gh" onclick="openApp(${a.id})">← Back</button>`;
+}
+function buyErr(st){return({low:'❌ Wallet e taka kom',unavailable:'🚫 Ei panel ekhon kena jabe na (update / maintenance)',no_app:'App paoa jay nai',free:'Ei app free',bad_qty:'Quantity thik na',login:'Abar login koro'})[st]||('Somossa hoyeche ('+st+')')}
+async function doBuy(){
+  const {data,error}=await sb.rpc('wallet_buy',{p_app:CUR.id,p_plan:PI,p_qty:QTY});
+  if(error)return {err:error.message};
+  if(data.status!=='ok')return {err:buyErr(data.status),st:data.status};
+  await refreshBal();return {ok:data};
+}
+async function walletPay(){
+  const a=CUR,t=total(),p=(a.plans||[])[PI];
+  if(AS[stOf(a)].buy===2&&!RK)return toast('Age risk er box ta tick koro');
+  if(BAL<t)return toast('❌ Wallet e taka kom. Age Add Funds koro');
+  if(!confirm(a.name+(p?' ('+p.label+')':'')+' × '+QTY+' = '+t+' ৳ wallet theke katbe. Nischit?'))return;
+  const r=await doBuy();if(r.err){toast(r.err);if(r.st==='unavailable'){await load();pub();closeApp()}return}
+  showOrder(r.ok.order_id);
+}
+async function buyDirect(){
+  const a=CUR,t=$('bt').value.trim(),n=$('bn').value.trim(),r=$('br'),b=$('bgo');BN=n;BT=t;
+  if(AS[stOf(a)].buy===2&&!RK)return toast('Age risk er box ta tick koro');
+  if(!n||!t)return toast('Number ar TrxID dutoi dao');
+  b.disabled=true;r.style.color='var(--ink)';r.textContent='⏳ Payment verify hocche...';
+  const {data,error}=await sb.rpc('claim_topup',{p_trx:t,p_num:n});const st=data?.status;
+  const M={not_found:'❌ TrxID khuje paoa jachhe na. Taka pathanor 1-2 minit por abar try koro, ar TrxID thik ache kina dekho',used:'⚠️ Ei TrxID ageii use hoye gese',number_mismatch:'❌ Ei TrxID ei number er na. Je number theke taka pathaiso oita dao',bad_number:'Number ta thik dao (01XXXXXXXXX)',login:'Abar login koro'};
+  if(error||st!=='ok'){b.disabled=false;r.style.color='#fb7185';r.textContent=error?error.message:(M[st]||'Somossa hoyeche, abar try koro');return}
+  await refreshBal();const need=total();
+  if(BAL<need){b.disabled=false;r.style.color='#fb7185';r.textContent='✅ '+data.amount+' ৳ wallet e add hoyeche, kintu lagbe '+need+' ৳. Baki '+(need-BAL)+' ৳ Add Funds theke add kore abar Buy koro.';return}
+  const d=await doBuy();
+  if(d.err){b.disabled=false;r.style.color='#fb7185';r.textContent=d.err+'. Taka wallet e ache, pore kinte parbe.';return}
+  showOrder(d.ok.order_id);
+}
+async function openKeys(mode){
+  mode=mode||'keys';closeApp();
+  const {data:ors}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(50);
+  const KS={pending:['⏳','Processing'],processing:['⏳','Processing'],delivered:['✅','Delivered'],refunded:['↩','Refunded']};
+  let L=ors||[];if(mode==='keys')L=L.filter(r=>r.status==='delivered');
+  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeApp()};
+  o.innerHTML=`<div class="sheet"><h2 style="margin:0">${mode==='keys'?'🔑 My Keys':'🧾 My Orders'}</h2><small style="color:var(--mut)">${mode==='keys'?'Apnar kena sob key ekhane thakbe':'Apnar sob order er status'}</small>
+  <div class="chips" style="padding:0;margin:12px 0 0"><button class="chip ${mode==='orders'?'on':''}" onclick="openKeys('orders')">🧾 Orders</button><button class="chip ${mode==='keys'?'on':''}" onclick="openKeys('keys')">🔑 Keys</button></div>
+  ${L.length?L.map(r=>{const k=KS[r.status]||['•',esc(r.status)],ks=String(r.key_text||'').split('\n').map(x=>x.trim()).filter(Boolean);return `<div class="box" style="margin:12px 0 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(r.app_name||'Order')}${(r.qty||1)>1?' ×'+r.qty:''}</b><span class="ost s-${esc(r.status)}">${k[0]} ${k[1]}</span></div><small style="color:var(--mut)">#${r.id}${r.plan?' · '+esc(r.plan):''} · ${r.amount} ৳ · ${new Date(r.created_at).toLocaleString('en-GB')}</small>${r.status==='delivered'?ks.map(x=>`<div class="kr"><span>${esc(x)}</span><button data-k="${esc(x)}" onclick="cpy(this)">📋</button></div>`).join(''):`<button class="btn gh" style="padding:9px;margin-top:10px" onclick="showOrder(${r.id})">Dekho</button>`}</div>`}).join(''):`<p style="color:var(--mut);margin-top:18px">${mode==='keys'?'Ekhono kono key nai. Kono app kinle key ekhane ashbe.':'Ekhono kono order nai.'}</p>`}
+  <button class="btn gh" onclick="closeApp()">Bondho</button></div>`;
+  document.body.appendChild(o);
+}
+const cpy=b=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.k);toast('Copy hoyeche ✓')};
+let OT,TT;
+async function showOrder(id){
+  closeApp();clearInterval(OT);clearInterval(TT);
+  const o=document.createElement('div');o.className='ov';o.id='ov';o.onclick=e=>{if(e.target===o)closeApp()};
+  o.innerHTML='<div class="sheet" id="osh"></div>';document.body.appendChild(o);
+  const draw=async()=>{
+    const {data:r}=await sb.from('orders').select('*').eq('id',id).maybeSingle();
+    if(!r||!$('osh')){clearInterval(OT);clearInterval(TT);return}
+    const el=Math.floor((Date.now()-new Date(r.created_at))/1000);
+    let h=`<div style="text-align:center"><small style="color:var(--mut)">Order #${r.id} · ${esc(r.app_name)}${(r.qty||1)>1?' ×'+r.qty:''}${r.plan?' · '+esc(r.plan):''} · ${r.amount} ৳</small>`;
+    if(r.status==='delivered'){clearInterval(OT);clearInterval(TT);navigator.vibrate&&navigator.vibrate(200);const ks=String(r.key_text||'').split('\n').map(x=>x.trim()).filter(Boolean);h+=`<h2>🎉 ${ks.length>1?ks.length+' ta key':'Apnar key'} ready!</h2>${ks.map(x=>`<div class="keycard">${esc(x)}</div><button class="buy" data-k="${esc(x)}" onclick="cpy(this)">📋 Copy koro</button>`).join('')}${ks.length>1?`<button class="btn gh" data-k="${esc(ks.join('\n'))}" onclick="cpy(this)">📋 Sob key ekshathe copy</button>`:''}<p style="color:var(--mut);font-size:13px">Key ta safe jaygay rakho. Pore My Keys e-o pabe.</p>`}
+    else if(r.status==='refunded'){clearInterval(OT);clearInterval(TT);h+=`<h2>↩ Refund hoyeche</h2><p>Apnar ${r.amount} ৳ wallet e fire eshechhe.</p>`}
+    else{h+=`<h2>⏳ Key ashche...</h2><div class="tmr" id="tmr" data-t="${new Date(r.created_at).getTime()}">1:00</div><p id="tmt" style="color:var(--mut)"></p>${r.status==='processing'?'<p>✅ Admin kaj shuru koreche</p>':''}${el>1800&&r.status==='pending'?`<button class="btn gh" onclick="userRefund(${r.id})">↩ Refund nao</button>`:''}`}
+    $('osh').innerHTML=h+'</div><button class="btn gh" onclick="closeApp()">Bondho</button>';tick();
+  };
+  const tick=()=>{const e=$('tmr');if(!e)return;const l=Math.max(0,60-Math.floor((Date.now()-(+e.dataset.t))/1000));e.textContent=l>0?'0:'+String(l).padStart(2,'0'):'⏱';$('tmt').textContent=l>0?'Admin apnar order dekhche. Ei page bondho korben na.':'Ektu deri hocche. Key ashle ekhanei dekhabe, ar Wallet → My Orders e-o pabe.'};
+  await draw();OT=setInterval(draw,3000);TT=setInterval(tick,1000);
+}
+async function userRefund(id){const {data,error}=await sb.rpc('user_refund',{p_id:id});if(error)return toast(error.message);toast(data?.status==='ok'?'Refund hoyeche ✓':'Ekhon refund hobe na');await refreshBal();showOrder(id)}
+function openApp(id){
+  const a=S.apps.find(x=>x.id===id);if(!a)return;CUR=a;
+  const nums=(S.settings.whatsapp_numbers||[]).map(n=>String(n).replace(/\D/g,'')).filter(Boolean);
+  const site=location.origin+location.pathname;
+  const share=`📱 *${a.name}*\n\n${a.description||''}\n\n💰 ${planTxt(a)}\n${apkListOf(a).map(x=>'⬇️ '+(x.name||'Download')+': '+x.url+'\n').join('')}${a.setup_video_url?'🎬 Setup video: '+a.setup_video_url+'\n':''}\n🌐 ${site}`;
+  const order=`Assalamu alaikum 👋\nAmi *${a.name}* ta nite chai.`;
+  const o=document.createElement('div');o.className='ov';o.id='ov';
+  o.onclick=e=>{if(e.target===o)closeApp()};
+  o.innerHTML=`<div class="sheet"><div style="display:flex;gap:12px;align-items:center">${a.icon_url?`<img loading="lazy" decoding="async" src="${esc(a.icon_url)}" style="width:64px;height:64px;border-radius:16px;object-fit:cover">`:''}<div><h2 style="margin:0">${esc(a.name)}</h2><span class="price">${esc(pt(a))}</span><div style="margin-top:6px">${badges(a)}</div></div></div>
+  ${stOf(a)!=='active'?`<div class="stbox" style="--c:${AS[stOf(a)].c}"><b>${AS[stOf(a)].i} ${AS[stOf(a)].l}</b><p>${esc(stMsg(a))}</p></div>`:''}
+  <p style="color:var(--mut);white-space:pre-wrap">${esc(a.description)}</p>
+  ${(a.photos||[]).length?`<div class="shots">${a.photos.map(p=>`<img loading="lazy" decoding="async" src="${esc(p)}" alt="" onerror="this.remove()">`).join('')}</div>`:''}
+  ${(a.plans||[]).length?`<div class="plist">${a.plans.map(p=>`<span><b>${esc(p.label)}</b>${esc(p.price)} ৳</span>`).join('')}</div>`:''}
+  ${a.setup_video_url?`<a class="btn gh" target="_blank" rel="noopener" href="${esc(a.setup_video_url)}">🎬 Setup video dekho</a>`:''}
+  ${apkBtns(a)}
+  ${(a.plans||[]).length||Number(a.price)>0?(canBuy(a)?'<button class="buy" onclick="openBuy()">🛒 Buy Now</button>':`<button class="buy dis" disabled>${AS[stOf(a)].i} ${AS[stOf(a)].l} · ekhon kena jabe na</button>`):''}
+  <a class="btn gh" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(share)}">↗ WhatsApp e share koro</a>
+  <button class="btn gh" onclick="closeApp()">Bondho</button></div>`;
+  document.body.appendChild(o);updOrder();
+}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.btn,.btn2,.buy,.chip,.dock button:not(.fab),.tabs button,.mode button,.plan,.pm');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*1.8,i=document.createElement('i');i.className='rpl';i.style.cssText='width:'+s+'px;height:'+s+'px;left:'+(e.clientX-r.left-s/2)+'px;top:'+(e.clientY-r.top-s/2)+'px';if(getComputedStyle(b).position==='static')b.style.position='relative';b.style.overflow='hidden';b.appendChild(i);setTimeout(()=>i.remove(),650)});
+function closeApp(){const o=$('ov');if(o)o.remove();try{cStop()}catch(e){}}
+
+/* ---------- ADMIN ---------- */
+const fld=(id,l,v='')=>`<label>${l}</label><div class="row"><input id="${id}" value="${esc(v)}" placeholder="https://..."><label class="btn2">Upload<input type="file" hidden onchange="up(this,'${id}')"></label></div>`;
+async function up(inp,id){
+  const f=inp.files[0];if(!f)return;toast('Upload hocche...');
+  const p=Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
+  const {error}=await sb.storage.from('media').upload(p,f);if(error)return toast('Error: '+error.message);
+  const u=sb.storage.from('media').getPublicUrl(p).data.publicUrl;const el=$(id);
+  el.value=el.tagName==='TEXTAREA'?(el.value?el.value+'\n':'')+u:u;toast('Upload hoyeche ✓');
+}
+function apkRow(x){x=x||{};return `<div class="apkr"><div class="apkh"><input class="apn" placeholder="APK er naam (jemon: Arm64 v8)" value="${esc(x.name||'')}"><button type="button" class="apx" onclick="delApk(this)" aria-label="Delete">🗑</button></div><input class="apu" placeholder="https://... link paste koro" value="${esc(x.url||'')}" style="margin-top:8px"><label class="drop apd">📦 Ba file upload koro (.apk)<input type="file" hidden accept=".apk,application/vnd.android.package-archive,application/octet-stream" onchange="upApk(this)"></label><div class="bar"><i></i></div><small class="apt" style="color:var(--mut)"></small></div>`}
+function apkField(a){const L=apkListOf(a||{});return `<div class="apkhead"><b>📦 APK list <span style="color:var(--pk)">(kom pokkhe 1 ta)</span></b><button type="button" class="apadd" onclick="addApk()" aria-label="APK add">＋</button></div><div id="apks">${(L.length?L:[{}]).map(apkRow).join('')}</div>`}
+function addApk(){const d=document.createElement('div');d.innerHTML=apkRow({});const r=d.firstChild;$('apks').appendChild(r);r.querySelector('.apn').focus()}
+function delApk(b){const r=b.closest('.apkr'),n=r.querySelector('.apn').value||'ei APK';if(!confirm(n+' delete korbe? (Save/Update korle pakka hobe)'))return;r.remove();if(!$('apks').children.length)addApk();toast('Delete hoyeche. Update chapo save korte')}
+async function upApk(inp){const f=inp.files[0];if(!f)return;if(!/\.apk$/i.test(f.name))return toast('Shudhu .apk file dao');
+  const r=inp.closest('.apkr'),b=r.querySelector('.bar i'),tx=r.querySelector('.apt');
+  b.className='ind';tx.textContent='Upload hocche: '+f.name+' ('+(f.size/1048576).toFixed(1)+' MB)...';
+  const p=Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
+  const {error}=await sb.storage.from('media').upload(p,f,{contentType:'application/vnd.android.package-archive'});
+  b.className='';if(error){tx.textContent='';return toast('Upload hoy nai: '+error.message+' (file boro hole link paste koro)')}
+  r.querySelector('.apu').value=sb.storage.from('media').getPublicUrl(p).data.publicUrl;b.style.width='100%';tx.textContent='✓ Upload hoyeche';
+  const n=r.querySelector('.apn');if(!n.value.trim())n.value=f.name.replace(/\.apk$/i,'');toast('APK upload hoyeche ✓');
+}
+async function adminInit(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return login();ME=session.user.email;
+  if(ADMIN_EMAILS.length&&!ADMIN_EMAILS.includes(session.user.email))return $('app').innerHTML='<div class="adm"><div class="box"><h2>Shudhu admin</h2><p>Ei account e admin access nai.</p><a class="btn gh" href="#">Website e jao</a></div></div>';
+  await load();dash();
+}
+function login(){
+  $('app').innerHTML=`<div class="adm"><div class="box"><h2>Admin login</h2><label>Email</label><input id="em" type="email" autocomplete="username"><label>Password</label><input id="pw" type="password" autocomplete="current-password"><button class="btn" onclick="doLogin()">Login</button></div></div>`;
+}
+async function doLogin(){
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error)return toast('Login hoy nai: '+error.message);adminInit();
+}
+async function logout(){try{localStorage.removeItem('adm_hint')}catch(e){}await sb.auth.signOut();login()}
+
+let ME='',ST=null,OF='open',OL=[],UL=[],lastP=-1,adT;
+const money=n=>'৳'+Number(n||0).toLocaleString('en-IN');
+const ago=t=>{const x=(Date.now()-new Date(t))/1000;return x<60?'ekhoni':x<3600?Math.floor(x/60)+' min age':x<86400?Math.floor(x/3600)+' ghonta age':new Date(t).toLocaleDateString('en-GB')};
+const bad=e=>`<div class="box"><b>Admin access nai ba SQL step baki</b><br><small>${esc(e.message)}</small></div>`;
+async function admLoad(){
+  try{await admLoad0()}catch(e){const a=$('adm');if(a)a.innerHTML=`<div class="box"><b>⚠️ Page load e somossa</b><br><small style="word-break:break-word">${esc(String(e&&e.message||e))}</small><button class="btn" style="margin-top:10px" onclick="admLoad()">🔄 Abar try koro</button></div>`}
+}
+async function admLoad0(){
+  clearInterval(adT);
+  if(TAB==='dash'){const {data,error}=await sb.rpc('admin_stats');if(!$('adm'))return;if(error){try{localStorage.removeItem('adm_hint')}catch(e){}return $('adm').innerHTML=bad(error)}try{localStorage.setItem('adm_hint','1')}catch(e){}ST=data&&typeof data==='object'?data:{};ST.days=Array.isArray(ST.days)?ST.days:[];
+    const mx=Math.max(1,...ST.days.map(x=>Number(x.v)));
+    const card=(ic,a,b,c)=>`<div class="stc"><div class="sti">${ic}</div><small>${a}</small><div class="stv">${b}</div><small>${c||'&nbsp;'}</small></div>`;
+    $('adm').innerHTML=`<div class="inc"><small>💰 AJKER INCOME</small><div class="incv">${money(ST.today_sales)}</div><div class="incr"><span>🧾 ${ST.today_orders} ta order</span><span>➕ Wallet add: ${money(ST.today_topup)}</span></div></div>
+    ${Number(ST.pending)>0?`<button class="alert" onclick="TAB='orders';dash()">🔔 ${ST.pending} ta notun order wait korche. Order nin →</button>`:''}
+    <div class="stg">${card('⏳','Pending order',ST.pending,ST.processing+' ta processing')}${card('📅','Ei mash er bikri',money(ST.month_sales),'')}${card('🏦','Mot bikri',money(ST.total_sales),'')}${card('👥','Mot user',ST.users,'Aj notun: '+ST.new_today)}${card('👛','User der wallet e',money(ST.wallet_total),'')}${card('📩','Last payment SMS',ST.last_sms?ago(ST.last_sms):'ekhono nai','Auto verify system')}</div>
+    <div class="box"><b>📈 Last 7 din er income</b><div class="chart">${ST.days.map(x=>`<div><em>${Number(x.v)?money(x.v):''}</em><i style="height:${Math.max(4,Number(x.v)/mx*100)}px"></i><span>${esc(x.d.slice(0,2))}</span></div>`).join('')}</div></div>`}
+  if(TAB==='orders'){await loadOrders();adT=setInterval(()=>{if($('adm')&&TAB==='orders')loadOrders(true);else clearInterval(adT)},10000)}
+  if(TAB==='users'){const {data,error}=await sb.rpc('admin_users');if(!$('adm'))return;if(error)return $('adm').innerHTML=bad(error);UL=Array.isArray(data)?data:[];$('adm').innerHTML=`<input placeholder="Name ba email khujo" oninput="listUsers(this.value)"><p style="color:var(--mut)">Mot ${UL.length} jon</p><div id="ul"></div>`;listUsers('')}
+}
+function listUsers(q){q=q.toLowerCase();$('ul').innerHTML=UL.filter(u=>((u.email||'')+' '+(u.name||'')).toLowerCase().includes(q)).map(u=>{const bn=u.banned_until&&new Date(u.banned_until)>new Date(),perm=bn&&new Date(u.banned_until).getFullYear()>2100;return `<div class="box" style="margin:8px 0${bn?';opacity:.75':''}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(u.name||(u.email||'').split('@')[0])}${bn?' 🚫':''}</b><b class="price">${money(u.balance)}</b></div><small style="color:var(--mut);word-break:break-all">${esc(u.email)}<br>Order: ${u.orders} ta · Kinechhe: ${money(u.spent)} · Join: ${new Date(u.created_at).toLocaleDateString('en-GB')}</small>${bn?`<div style="margin-top:6px;font-weight:700;color:#b91c1c">🚫 Ban ache ${perm?'(permanent)':'(shesh hobe: '+new Date(u.banned_until).toLocaleString('en-GB')+')'}</div>`:''}<input type="number" inputmode="numeric" placeholder="Taka likho" style="margin-top:10px"><div class="row" style="margin-top:8px"><button class="btn2" data-e="${esc(u.email)}" onclick="addBal(this)">➕ Add / ➖ Minus</button><button class="btn2" data-e="${esc(u.email)}" onclick="setBal(this)">🎯 Set (ei tk-i thakbe)</button></div><div class="row" style="margin-top:8px"><button class="btn2" data-e="${esc(u.email)}" onclick="zeroBal(this)">0️⃣ 0 koro</button><button class="btn2" data-e="${esc(u.email)}" onclick="banUser(this,${bn})">${bn?'✅ Unban':'🚫 Ban'}</button></div></div>`}).join('')}
+async function setBal(btn){
+  const inp=btn.closest('.box').querySelector('input'),amt=inp.value===''?NaN:Number(inp.value),em=btn.dataset.e;
+  if(isNaN(amt)||amt<0)return toast('Taka er poriman dao (0 ba tar beshi)');
+  if(!confirm(em+' er wallet ঠিক '+amt+' ৳ kore dibo. Ager balance mucche jabe. Thik ache?'))return;
+  const {data,error}=await sb.rpc('admin_set_balance',{p_email:em,p_amount:amt});
+  if(error)return toast(error.message);
+  toast(data?.status==='ok'?'Hoyeche ✓ Balance ekhon '+data.balance+' ৳':'User paoa jay nai');admLoad();
+}
+async function zeroBal(btn){
+  const em=btn.dataset.e;
+  if(!confirm(em+' er wallet 0 ৳ kore dibo. Thik ache?'))return;
+  const {data,error}=await sb.rpc('admin_set_balance',{p_email:em,p_amount:0});
+  if(error)return toast(error.message);
+  toast(data?.status==='ok'?'Balance 0 hoyeche ✓':'User paoa jay nai');admLoad();
+}
+async function banUser(btn,isBan){
+  const em=btn.dataset.e;let d;
+  if(isBan){if(!confirm(em+' ke unban korbo?'))return;d=-1}
+  else{const v=prompt('Koto din ban korben?\n(permanent ban er jonno 0 likho)\nUser: '+em,'7');if(v===null||v.trim()===''||isNaN(Number(v))||Number(v)<0)return;d=Math.floor(Number(v))}
+  const {data,error}=await sb.rpc('admin_ban_user',{p_email:em,p_days:d});
+  if(error)return toast(error.message);
+  toast(data?.status==='ok'?(d<0?'Unban hoyeche ✓':d===0?'Permanent ban hoyeche ✓':d+' din er jonno ban hoyeche ✓'):data?.status==='admin'?'Admin ke ban kora jabe na':'User paoa jay nai');admLoad();
+}
+async function addBal(btn){
+  const amt=Number(btn.previousElementSibling.value),em=btn.dataset.e;
+  if(!amt)return toast('Taka er poriman dao');
+  if(!confirm(em+' er wallet e '+amt+' ৳ '+(amt>0?'add':'minus')+' korben?'))return;
+  const {data,error}=await sb.rpc('admin_add_balance',{p_email:em,p_amount:amt});
+  if(error)return toast(error.message);
+  toast(data?.status==='ok'?'Hoyeche ✓ Notun balance: '+data.balance+' ৳':data?.status==='low'?'User er balance kom':'User paoa jay nai');admLoad();
+}
+let LAST_TOUCH=0;addEventListener('pointerdown',()=>{LAST_TOUCH=Date.now()},{passive:true,capture:true});
+async function loadOrders(quiet){
+  if(quiet&&(Date.now()-LAST_TOUCH<9000||[...document.querySelectorAll('#adm textarea')].some(t=>t.value)))return;
+  const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(60);
+  if(!$('adm'))return;if(error)return $('adm').innerHTML=bad(error);const same=JSON.stringify(OL)===JSON.stringify(data);OL=data;
+  const np=OL.filter(o=>o.status==='pending').length;
+  if(quiet&&lastP>=0&&np>lastP){toast('🔔 Notun order ashche!');navigator.vibrate&&navigator.vibrate([200,100,200])}lastP=np;document.title=(np?'('+np+') ':'')+'Admin';
+  if(quiet&&same)return;
+  drawOrders();
+}
+function drawOrders(){
+  const op=o=>['pending','processing'].includes(o.status),f={open:op,done:o=>o.status==='delivered',ref:o=>o.status==='refunded'}[OF];
+  $('adm').innerHTML=`<div class="chips" style="padding:0">${[['open','Pending ('+OL.filter(op).length+')'],['done','Delivered'],['ref','Refunded']].map(([k,l])=>`<button class="chip ${OF===k?'on':''}" onclick="OF='${k}';drawOrders()">${l}</button>`).join('')}</div>`+(OL.filter(f).map(o=>{
+    const mine=o.claimed_by===ME;
+    return `<div class="box" style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${o.id} · ${esc(o.app_name)}${(o.qty||1)>1?' <span class="qb">×'+o.qty+'</span>':''}</b><b class="price">${money(o.amount)}</b></div><small style="color:var(--mut);word-break:break-all">${o.plan?esc(o.plan)+' · ':''}${ago(o.created_at)}</small><div style="margin:6px 0">👤 <b>${esc(o.user_name||(o.user_email||'').split('@')[0])}</b><br><small style="color:var(--mut);word-break:break-all">${esc(o.user_email)}</small></div>
+    ${o.status==='pending'?`<button class="btn" onclick="ordAct('claim',${o.id})">✋ Order nin</button><button class="btn gh" onclick="ordAct('refund',${o.id})">↩ Refund</button>`:''}
+    ${o.status==='processing'&&!mine?`<p style="margin:8px 0 0">⏳ ${esc(o.claimed_by)} korche</p>`:''}
+    ${o.status==='processing'&&mine?`<label>${(o.qty||1)>1?o.qty+' ta key paste koro (ekta line e ekta key)':'Key paste koro (Deliver dile user er kase chole jabe)'}</label><textarea id="k${o.id}" rows="${Math.min(8,Math.max(3,o.qty||1))}"></textarea><button class="btn" onclick="ordAct('deliver',${o.id})">✅ Deliver</button><button class="btn gh" onclick="ordAct('refund',${o.id})">↩ Refund</button>`:''}
+    ${o.status==='delivered'?`<pre style="white-space:pre-wrap;word-break:break-all;background:#0000000d;padding:8px;border-radius:8px;margin:8px 0 0">${esc(o.key_text)}</pre>`:''}</div>`}).join('')||'<p style="color:var(--mut);margin-top:12px">Kono order nai.</p>');
+}
+async function ordAct(k,id){
+  let r;if(k==='claim')r=await sb.rpc('claim_order',{p_id:id});
+  if(k==='deliver'){const t=($('k'+id).value||'').trim();if(!t)return toast('Key paste koro');const need=(OL.find(x=>x.id===id)||{}).qty||1,have=t.split('\n').filter(x=>x.trim()).length;if(have<need&&!confirm(need+' ta key lagbe, tumi '+have+' ta dicho. Tao deliver korbe?'))return;r=await sb.rpc('deliver_order',{p_id:id,p_key:t})}
+  if(k==='refund'){if(!confirm('Refund korben? User er taka wallet e fire jabe.'))return;r=await sb.rpc('refund_order',{p_id:id})}
+  if(r.error)return toast(r.error.message);const st=r.data?.status;
+  toast(st==='ok'?'Hoyeche ✓':st==='taken'?'Onno admin age nise':'Somossa: '+st);loadOrders();
+}
+function dash(){
+  const s=S.settings;let body='';
+  if(TAB==='settings')body=`${thSecHTML()}<div class="box"><label>Website er name</label><input id="sn" value="${esc(s.site_name)}">${fld('lg','Logo',s.logo_url)}${fld('ic','App icon (favicon)',s.app_icon_url)}
+  <label>Home er boro heading ("Sera premium APK..." jaygay dekhabe. Notun line er jonno Enter)</label><textarea id="hh" rows="2">${esc(HERO(s).t)}</textarea>
+  <label>Heading er niche chhoto lekha</label><textarea id="hp" rows="3">${esc(HERO(s).p)}</textarea>
+  <label>bKash number (Add Money te dekhabe)</label><input id="pb" value="${esc(PAY().bkash)}"><label>Nagad number</label><input id="pn" value="${esc(PAY().nagad)}"><label>Rocket number (na thakle faka rakho)</label><input id="pr" value="${esc(PAY().rocket)}">
+  <label>WhatsApp number (ekta line e ekta, country code shoho. jemon 8801XXXXXXXXX)</label><textarea id="wn" rows="3">${esc((s.whatsapp_numbers||[]).join('\n'))}</textarea>
+  <h3 style="margin:18px 0 0">Community / Social link (faka rakhle hide hobe)</h3>
+  <label>Telegram</label><input id="s_tg" value="${esc(soc().telegram)}" placeholder="https://t.me/...">
+  <label>WhatsApp Community</label><input id="s_wg" value="${esc(soc().wa_group)}">
+  <label>Facebook Page</label><input id="s_fb" value="${esc(soc().facebook)}">
+  <label>YouTube</label><input id="s_yt" value="${esc(soc().youtube)}">
+  <label>TikTok</label><input id="s_tt" value="${esc(soc().tiktok)}">
+  <button class="btn" onclick="saveSettings()">Save</button></div>`;
+  if(TAB==='design')body=`<div class="box"><h3 style="margin-top:0">🎨 Design Editor</h3><p style="color:var(--mut)">Website er rong, background photo, font, animation, effect sob ekhan theke bodlano jay. Editor khulle upore website live dekhte parbe. Pochondo na hole Cancel, noyto Save.</p><button class="btn" onclick="openThemes()">🎭 Theme gallery</button><button class="btn gh" onclick="openTheme()">🛠 Customize</button><a class="btn gh" href="#" style="display:block;text-align:center;margin-top:10px">🌐 Website e giye edit koro</a><button class="btn rd" onclick="thReset()">♻️ Sob Reset (ager moto)</button></div>`;
+  if(TAB==='banners')body=`<div class="box"><label>Banner e click korle ei link e jabe (optional, upload er age dao)</label><input id="bl" placeholder="https://...">
+  <label class="drop">🖼 Notun banner select koro (ek sathe onek)<input type="file" accept="image/*" multiple hidden onchange="addBanners(this)"></label></div>
+  <div class="box">${S.banners.map(b=>`<div style="padding:10px 0;border-bottom:1px solid var(--ln)"><div class="item" style="border:0;padding:0"><img loading="lazy" decoding="async" src="${esc(b.image_url)}" alt=""><span>Banner #${b.id}</span><button onclick="delRow('banners',${b.id})">Delete</button></div><div class="row" style="margin-top:8px"><input id="bk${b.id}" value="${esc(b.link_url||'')}" placeholder="Click link https://..."><button class="btn2" onclick="saveBL(${b.id})">Save</button></div></div>`).join('')||'<p style="color:var(--mut)">Kono banner nai</p>'}</div>`;
+  if(TAB==='apps'){const a=S.apps.find(x=>x.id===E)||{};
+    body=`<div class="box"><h3 style="margin-top:0">${E?'App edit':'Notun app'}</h3>
+    <label>App er name</label><input id="an" value="${esc(a.name)}">
+    <label>Description</label><textarea id="ad" rows="4">${esc(a.description)}</textarea>
+    ${fld('ai','App icon',a.icon_url)}
+    <label>Photos (ekta line e ekta link; Upload dile jog hobe)</label><textarea id="ap" rows="3">${esc((a.photos||[]).join('\n'))}</textarea>
+    <label class="btn2" style="display:inline-block;margin-top:6px!important">Photo upload<input type="file" hidden accept="image/*" onchange="up(this,'ap')"></label>
+    <label>Platform</label><select id="apf" onchange="$('rtw').hidden=this.value!=='android'">${Object.entries(PL).map(([k,l])=>`<option value="${k}" ${(a.platform||'android')===k?'selected':''}>${l}</option>`).join('')}</select>
+    <div id="rtw" ${(a.platform||'android')==='android'?'':'hidden'}><label>Root / Non-Root (Android er jonno)</label><select id="art">${Object.entries(RT).map(([k,l])=>`<option value="${k}" ${(a.root_type||'nonroot')===k?'selected':''}>${l}</option>`).join('')}</select></div>
+    <label>🚦 Panel status (user ei status dekhbe)</label><select id="ast">${Object.entries(AS).map(([k,v])=>`<option value="${k}" ${stOf(a)===k?'selected':''}>${v.i} ${v.l}${v.buy===0?' (kena jabe na)':v.buy===2?' (kena jabe, warning shoho)':''}</option>`).join('')}</select>
+    <label>Status er message (faka rakhle ager default message dekhabe)</label><textarea id="asn" rows="2" placeholder="jemon: Panel update cholche, 2 ghontar moddhe sesh hobe">${esc(a.status_note||'')}</textarea>
+    ${apkField(a)}
+    ${fld('av','Setup video link',a.setup_video_url)}
+    <label>Time wise dam (ekta line e ekta. jemon: 1 din = 85)</label><textarea id="apl" rows="5" placeholder="1 ghonta = 500&#10;1 din = 5000&#10;1 shoptaho = 20000&#10;1 mas = 60000">${esc((a.plans||[]).map(p=>p.label+' = '+p.price).join('\n'))}</textarea>
+    <label>Fixed dam (upore plan dile eta lagbe na. 0 = Free, direct download)</label><input id="apr" type="number" value="${esc(a.price??0)}">
+    <button class="btn" onclick="saveApp()">${E?'Update koro':'App add koro'}</button>${E?'<button class="btn gh" onclick="E=null;dash()">Cancel</button>':''}</div>
+    <div class="box"><h3 style="margin-top:0">Sob app (${S.apps.length})</h3>${S.apps.map(x=>`<div class="item"><img loading="lazy" decoding="async" src="${esc(x.icon_url||'')}" alt=""><span>${esc(x.name)} <small style="color:var(--mut)">· ${PL[x.platform]||PL.android}${(x.platform||'android')==='android'&&RT[x.root_type||'nonroot']?' · '+RT[x.root_type||'nonroot']:''}</small>${apkListOf(x).length?' · 📦 '+apkListOf(x).length+' APK':' <b style="color:var(--pk)">⚠ APK link nai</b>'}<br><select class="qs" onchange="setStatus(${x.id},this.value)">${Object.entries(AS).map(([k,v])=>`<option value="${k}" ${stOf(x)===k?'selected':''}>${v.i} ${v.l}</option>`).join('')}</select></span><button onclick="E=${x.id};dash();scrollTo(0,0)">Edit</button><button onclick="delRow('apps',${x.id})">Delete</button></div>`).join('')}</div>`;}
+  if(['dash','orders','users'].includes(TAB))body='<div id="adm"><p style="color:var(--mut)">Loading...</p></div>';
+  $('app').innerHTML=`<div class="adm"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">Admin</h2><div><a href="#" style="color:var(--ac);margin-right:12px">Website</a><button class="btn2" style="border:0" onclick="logout()">Logout</button></div></div>
+  <div class="tabs">${[['dash','📊 Dashboard'],['orders','🧾 Orders'],['users','👥 Users'],['apps','Apps'],['banners','Banner'],['design','🎨 Design'],['settings','Settings']].map(([k,l])=>`<button class="${TAB===k?'on':''}" onclick="TAB='${k}';E=null;dash()">${l}</button>`).join('')}</div>${body}</div>`;
+  if(['dash','orders','users'].includes(TAB))admLoad();
+}
+async function saveSettings(){
+  const nums=$('wn').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const {error}=await sb.from('settings').update({site_name:$('sn').value,logo_url:$('lg').value||null,app_icon_url:$('ic').value||null,whatsapp_numbers:nums,social:{telegram:U($('s_tg').value),wa_group:U($('s_wg').value),facebook:U($('s_fb').value),youtube:U($('s_yt').value),tiktok:U($('s_tt').value),hero_title:$('hh').value.trim(),hero_text:$('hp').value.trim(),pay_bkash:$('pb').value.trim(),pay_nagad:$('pn').value.trim(),pay_rocket:$('pr').value.trim(),...((S.settings.social||{}).theme?{theme:S.settings.social.theme}:{})},updated_at:new Date().toISOString()}).eq('id',1);
+  if(error)return toast(error.message);await load();toast('Save hoyeche ✓');dash();
+}
+async function saveBL(id){const {error}=await sb.from('banners').update({link_url:U($('bk'+id).value)||null}).eq('id',id);if(error)return toast(error.message);await load();toast('Link save hoyeche ✓');dash()}
+async function addBanners(inp){
+  const lk=U($('bl').value);toast('Upload hocche...');
+  for(const f of inp.files){const p=Date.now()+'-'+f.name.replace(/[^\w.-]/g,'_');
+    const {error}=await sb.storage.from('media').upload(p,f);if(error)return toast(error.message);
+    await sb.from('banners').insert({image_url:sb.storage.from('media').getPublicUrl(p).data.publicUrl,sort:S.banners.length,...(lk?{link_url:lk}:{})})}
+  await load();toast('Banner add hoyeche ✓');dash();
+}
+async function saveApp(){
+  const d={name:$('an').value.trim(),description:$('ad').value,icon_url:$('ai').value||null,photos:$('ap').value.split('\n').map(x=>x.trim()).filter(Boolean),setup_video_url:$('av').value||null,price:Number($('apr').value)||0,plans:parsePlans($('apl').value),platform:$('apf').value,root_type:$('apf').value==='android'?$('art').value:'none',status:$('ast').value,status_note:($('asn').value||'').trim()||null};
+  if(!d.name)return toast('App er name dao');
+  const rows=[...document.querySelectorAll('#apks .apkr')].map(r=>({name:r.querySelector('.apn').value.trim(),url:r.querySelector('.apu').value.trim()})).filter(x=>x.url||x.name);
+  if(!rows.length)return toast('Kom pokkhe 1 ta APK dite hobe (link paste ba file upload)');
+  if(rows.some(x=>!/^https?:\/\//i.test(x.url)))return toast('Prottek APK er link https:// diye shuru hote hobe, ba file upload koro');
+  d.apks=rows.map((x,i)=>({name:x.name||('APK '+(i+1)),url:x.url}));d.apk_url=d.apks[0].url;
+  const {error}=E?await sb.from('apps').update(d).eq('id',E):await sb.from('apps').insert(d);
+  if(error)return toast(/apks/.test(error.message)?'Age database e SQL Run koro (apks column nai)':error.message);E=null;await load();toast('Save hoyeche ✓');dash();
+}
+async function setStatus(id,v){
+  const {error}=await sb.from('apps').update({status:v}).eq('id',id);
+  if(error)return toast(error.message);await load();toast('Status: '+AS[v].l+' ✓');dash();
+}
+async function delRow(t,id){
+  if(!confirm('Sotti delete korbe?'))return;
+  const {error}=await sb.from(t).delete().eq('id',id);if(error)return toast(error.message);await load();dash();
+}
+
+/* ---------- ANIME FX ---------- */
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const R=Math.random,C=['#0a0a0a','#444','#0a0a0a','#777','#0a0a0a'];
+  const sky=document.createElement('div');sky.id='fx';sky.innerHTML='<i class="sl"></i><i class="moon"></i><i class="orb o1"></i><i class="orb o2"></i>';
+  const pt=document.createElement('div');pt.id='pt';
+  const n=innerWidth<600?13:22;
+  for(let i=0;i<n;i++){const p=document.createElement('i');
+    if(i%4===3){p.className='st';p.style.cssText=`--x:${R()*96}vw;--y:${R()*92}vh;--s:${8+R()*12}px;--c:${C[i%5]};--dl:-${R()*3}s`}
+    else{p.className='pe';p.style.cssText=`--x:${R()*100}vw;--s:${9+R()*10}px;--d:${9+R()*10}s;--dl:-${R()*16}s;--sw:${30+R()*70}px`}
+    pt.appendChild(p)}
+  document.body.append(sky,pt);
+  function spark(x,y,k){const d=document.createElement('i');d.className='sp';const c=C[(R()*5)|0],sz=6+R()*10;
+    d.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${c};filter:drop-shadow(0 0 4px ${c})`;document.body.appendChild(d);
+    const a=R()*6.28,v=k?30+R()*50:8+R()*14;
+    d.animate([{transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*v}px),calc(-50% + ${Math.sin(a)*v+(k?0:16)}px)) scale(0) rotate(180deg)`,opacity:0}],{duration:k?650:550,easing:'ease-out'}).onfinish=()=>d.remove()}
+  addEventListener('pointerdown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const d=document.documentElement.dataset;if(d.perf==='lite'||d.afx==='0')return;for(let i=0;i<4;i++)spark(e.clientX,e.clientY,1)});
+  let lt=0;addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const t=performance.now();if(t-lt<45)return;lt=t;spark(e.clientX,e.clientY,0)});
+})();
+
+/* ---------- ROUTER + LIVE UPDATE ---------- */
+async function route(){
+  if(isAdmin())return adminInit();
+  const {data:{session}}=await sb.auth.getSession();USER=session?session.user:null;
+  await load();USER?pub():authView();
+}
+
+function nav(p){if(p===PAGE){scrollTo({top:0,behavior:'smooth'});return}closeApp();PAGE=p;PUSHED++;try{history.pushState({pg:p},'',p==='panel'?'/panel/':'/')}catch(e){}if(USER&&!isAdmin())pub();scrollTo(0,0)}
+function navBack(){if(PUSHED>0){PUSHED--;history.back()}else{PAGE='home';try{history.replaceState({pg:'home'},'','/')}catch(e){}if(USER&&!isAdmin())pub();scrollTo(0,0)}}
+try{if(history.state==null){history.replaceState({root:1},'',SP0?'/':undefined);history.pushState({pg:PAGE},'',SP0?'/':undefined)}}catch(e){}
+addEventListener('popstate',()=>{
+  BACKING=false;const st=history.state||{};
+  if(st.root){if(Date.now()-EXIT_T<2200){history.back();return}EXIT_T=Date.now();toast('Abar Back chaple site theke ber hobe');try{history.pushState({pg:PAGE},'')}catch(e){}return}
+  if($('ov')&&!st.sh){SHEET=null;closeApp();return}
+  if(st.sh&&!$('ov')){if(st.s)openSheet(st.s);else try{history.replaceState({pg:PAGE},'')}catch(e){}return}
+  const np=st.pg||(/^\/panel\/?$/.test(location.pathname)?'panel':'home');
+  if(np!==PAGE&&!isAdmin()){PAGE=np;if(USER)pub();scrollTo(0,0)}
+});
+const SH_OPEN={orders:()=>openKeys('orders'),keys:()=>openKeys('keys'),wallet:()=>openWallet(),profile:()=>openProfile(),chat:()=>openChat()};
+function openSheet(k){if(SH_OPEN[k]){SHEET=k;SH_OPEN[k]()}}
+{const _k=openKeys,_w=openWallet,_p=openProfile,_c=openChat;
+ openKeys=function(m){SHEET=m==='orders'?'orders':'keys';return _k.apply(this,arguments)};
+ openWallet=function(){SHEET='wallet';return _w.apply(this,arguments)};
+ openProfile=function(){SHEET='profile';return _p.apply(this,arguments)};
+ openChat=function(){SHEET='chat';return _c.apply(this,arguments)}}
+function obCheck(){
+  if(BACKING){OB=setTimeout(obCheck,60);return}
+  const has=!!document.getElementById('ov'),st=history.state||{};
+  if(has&&!st.sh){try{history.pushState({pg:PAGE,sh:1,s:SHEET},'',SHEET?'/'+SHEET+'/':undefined)}catch(e){}}
+  else if(has&&st.sh&&SHEET&&st.s!==SHEET){try{history.replaceState({pg:PAGE,sh:1,s:SHEET},'','/'+SHEET+'/')}catch(e){}}
+  else if(!has&&st.sh){BACKING=true;SHEET=null;history.back();setTimeout(()=>{BACKING=false},600)}
+  else if(!has)SHEET=null;
+}
+new MutationObserver(()=>{clearTimeout(OB);OB=setTimeout(obCheck,140)}).observe(document.body,{childList:true});
+addEventListener('hashchange',()=>{closeApp();route();try{musBuild()}catch(e){}});
+route();
+async function refresh(){if(isAdmin()||$('ov')||!USER)return;if(await load())pub()}
+setInterval(refresh,15000);
+let RT0;sb.channel('live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(RT0);RT0=setTimeout(refresh,1800)}).subscribe();
+
+</script>
+</body>
+</html>
